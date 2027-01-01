@@ -1,4 +1,4 @@
-const C='jedlo-v4';
+const C='jedlo-v5';
 const FILES=['./','index.html','potraviny.js','figtree.woff2','figtree-ext.woff2','zxing.min.js','manifest.webmanifest','fitness-192.png','fitness-512.png','fitness-180.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 // Maz len vlastne stare cache, treningova appka ma na tej istej adrese svoju.

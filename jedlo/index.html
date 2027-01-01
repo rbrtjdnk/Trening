@@ -327,7 +327,7 @@ function openS(o){stopCam();sheet=o;drawS();const f=$('#sheet [data-f]');if(f)f.
 function closeS(){stopCam();sheet=null;$('#sheet').innerHTML='';render()}
 const wrap=(t,b,tall)=>`<div class="ov" data-a="close"><div class="pn ${tall?'tall':''}" role="dialog" aria-modal="true" aria-label="${esc(t)}"><div class="ph"><h3>${esc(t)}</h3><button class="x" data-a="close" aria-label="Zavrieť">×</button></div>${b}</div></div>`;
 function drawS(){const o=sheet;let h='';
-  if(o.v==='add')h=wrap(MEALS[o.m],`<input class="tx" id="q" data-f type="search" placeholder="Hľadať potravinu" aria-label="Hľadať potravinu" value="${esc(o.q||'')}" autocomplete="off"><div class="acts" style="margin:10px 0"><button class="btn sm pri" data-a="foto">Odfotiť</button><button class="btn sm" data-a="scan">Čiarový kód</button><button class="btn sm" data-a="quick">Len kalórie</button><button class="btn sm" data-a="newfood">Nová potravina</button></div><div id="res"></div>`,true);
+  if(o.v==='add')h=wrap(MEALS[o.m],`<input class="tx" id="q" data-f type="search" placeholder="Hľadať jedlo alebo surovinu" aria-label="Hľadať potravinu" value="${esc(o.q||'')}" autocomplete="off"><div class="acts" style="margin:10px 0"><button class="btn sm pri" data-a="foto">Odfotiť</button><button class="btn sm" data-a="scan">Čiarový kód</button><button class="btn sm" data-a="quick">Len kalórie</button><button class="btn sm" data-a="newfood">Nová potravina</button></div><div id="res"></div>`,true);
   if(o.v==='amt'){const f=o.f;h=wrap(o.e?'Upraviť':'Koľko?',`<div style="font-weight:600;font-size:17px;overflow-wrap:anywhere">${esc(f.n)}</div><label for="gr">Množstvo (g alebo ml)</label><input class="tx" id="gr" data-f inputmode="decimal" value="${o.g}" style="font-size:22px;font-weight:700">
 <div class="chips" style="margin-top:10px">${f.g?[.5,1,2].map(k=>`<button class="chip" data-a="gr" data-g="${r1(f.g*k)}">${k===1?'':k===.5?'½ × ':'2 × '}${esc(f.gl||'porcia')} (${sk(f.g*k)} g)</button>`).join(''):''}<button class="chip" data-a="gr" data-g="100">100 g</button></div><div class="pv" id="pv"></div>${selM(o.m)}${btns(o.e)}`)}
   if(o.v==='quick'){const t=o.e?o.e.t:[];h=wrap(o.e?'Upraviť':'Len kalórie',`<label for="qn">Názov (nepovinné)</label><input class="tx" id="qn" value="${esc(o.e?o.e.n:'')}" placeholder="napr. obed v reštaurácii" autocomplete="off"><div class="g4">${NUT.map((n,i)=>`<div><label for="k${i}">${n}${i?' (g)':''}</label><input class="tx" id="k${i}" ${i?'':'data-f'} inputmode="decimal" value="${t[i]?r1(t[i]):''}"></div>`).join('')}</div>${selM(o.m)}${btns(o.e)}`)}
@@ -353,11 +353,25 @@ function fromPhoto(){const m=/^#pridaj=([\w-]+)$/.exec(location.hash);if(!m)retu
     tab='den';day=p.d;render();openS({v:'foto',it,d:p.d,m:p.m})}catch(e){toast('Odhad z fotky sa nepodarilo načítať')}}
 let CUR=[];
 function recent(){const m=new Map();for(const e of S.log.filter(e=>!e.x&&e.u).sort((a,b)=>b.ts-a.ts)){if(!m.has(e.n))m.set(e.n,{n:e.n,u:e.u,g:e.g,gl:'naposledy'});if(m.size>=25)break}return[...m.values()]}
+/* rozdelenie kategorii z potraviny.js na zalozky */
+const KAT={j:[14,13,12,16,15,17,11],s:[0,1,2,3,4,5,6,7,8,9,10,18,19]};
 function results(){const q=norm(sheet.q||'').trim();let h='';const row=f=>{CUR.push(f);return`<button class="li" data-a="pick" data-i="${CUR.length-1}"><span>${esc(f.n)}<small>B ${sk(f.u[1])} · S ${sk(f.u[2])} · T ${sk(f.u[3])} na 100 g</small></span><b>${i0(f.u[0])} kcal</b></button>`};CUR=[];
-  if(!q){const r=recent();h=r.length?'<h2>Naposledy jedené</h2>'+r.map(row).join(''):'<div class="hint">Začni písať názov, napríklad „skyr“ alebo „ryža“.</div>'}
-  else{const w=q.split(/\s+/),seen=new Set(),all=[...S.foods.filter(f=>!f.x),...recent(),...POTRAVINY].filter(f=>{const n=norm(f.n);if(seen.has(n)||!w.every(x=>n.includes(x)))return false;seen.add(n);return true});
-    all.sort((a,b)=>(norm(b.n).startsWith(q)?1:0)-(norm(a.n).startsWith(q)?1:0));
-    h=all.slice(0,40).map(row).join('');
+  const own=S.foods.filter(f=>!f.x);
+  if(!q){const rc=recent(),c=sheet.c||(rc.length?'n':'j'),T=[['n','Naposledy'],['j','Jedlá'],['s','Suroviny']];if(own.length)T.push(['m','Moje']);
+    h=`<div class="chips" style="margin-bottom:6px">${T.map(t=>`<button class="chip ${t[0]===c?'on':''}" data-a="cat" data-c="${t[0]}">${t[1]}</button>`).join('')}</div>`;
+    if(c==='n')h+=rc.length?rc.map(row).join(''):'<div class="hint">Tu nájdeš to, čo si naposledy zapísal. Začni písať názov alebo si vyber z kategórií.</div>';
+    else if(c==='m')h+=own.map(row).join('');
+    else if(sheet.k==null)h+=KAT[c].map(k=>`<button class="li" data-a="cat" data-c="${c}" data-k="${k}"><span>${KATEGORIE[k]}</span><b class="mut">${POTRAVINY.filter(f=>f.k===k).length} ›</b></button>`).join('');
+    else h+=`<button class="btn sm" data-a="cat" data-c="${c}" style="margin:4px 0 2px">‹ Všetky kategórie</button><h2>${KATEGORIE[sheet.k]}</h2>`+POTRAVINY.filter(f=>f.k===sheet.k).sort((a,b)=>a.n.localeCompare(b.n,'sk')).map(row).join('')}
+  else{const w=q.split(/[\s,]+/).filter(Boolean),seen=new Set(),all=[];
+    /* poradie: presne slova v nazve, zaciatky slov, cast slova, ine tvary slova, hladacie slova, kategoria */
+    const rank=(f,bonus)=>{const n=norm(f.n);if(seen.has(n))return;const a=norm(f.s||''),k=f.k==null?'':norm(KATEGORIE[f.k]);let t=n.startsWith(q)?-2:0;
+      for(const x of w){const y=x.length>3?x.slice(0,-1):x,W=n.split(/[^a-z0-9]+/);
+        t+=W.includes(x)?0:W.some(z=>z.startsWith(x))?1:W.some(z=>z.startsWith(y))?2:a.split(' ').some(z=>z.startsWith(y))?3:n.includes(x)?4:k.includes(y)?6:99}
+      if(t<99){seen.add(n);all.push([t-bonus,all.length,f])}};
+    own.forEach(f=>rank(f,2));recent().forEach(f=>rank(f,1));POTRAVINY.forEach(f=>rank(f,0));
+    all.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+    h=all.slice(0,60).map(x=>row(x[2])).join('');
     if(sheet.on==='wait')h+='<div class="hint">Hľadám online…</div>';
     else if(Array.isArray(sheet.on))h+='<h2>Open Food Facts</h2>'+(sheet.on.length?sheet.on.map(row).join(''):'<div class="hint">Online sa nič nenašlo. Pridaj si to ako novú potravinu.</div>');
     else h+=(sheet.on?`<div class="err">${esc(sheet.on)}</div>`:'')+`<button class="btn" style="margin-top:12px" data-a="online">Hľadať „${esc(sheet.q.trim())}“ online</button>`}
@@ -401,6 +415,7 @@ const A={
   add(b){openS({v:'add',m:+b.dataset.m,q:''})},
   close(b,ev){if(b.classList.contains('ov')&&ev.target!==b)return;closeS()},
   quick(){openS({v:'quick',m:sheet.m})},scan(){openS({v:'scan',m:sheet.m})},online,ean(){byEan($('#ean').value)},
+  cat(b){sheet.c=b.dataset.c;sheet.k=b.dataset.k?+b.dataset.k:null;results();$('.pn').scrollTop=0},
   pick(b){const f=CUR[+b.dataset.i];openS({v:'amt',f,g:f.g||100,m:sheet.m})},
   gr(b){$('#gr').value=b.dataset.g;preview()},
   edit(b){const e=S.log.find(x=>x.id===b.dataset.id);openS(e.u?{v:'amt',e,f:{n:e.n,u:e.u},g:e.g,m:e.m}:{v:'quick',e,m:e.m})},
