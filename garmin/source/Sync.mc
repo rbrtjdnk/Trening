@@ -25,7 +25,7 @@ class Sync {
     function queueWorkout(json as String) as Void {
         var q = queue();
         q.add(json);
-        Application.Storage.setValue("q", q as Array<Application.PropertyValueType>);
+        Application.Storage.setValue("q", q as Array<Application.Storage.ValueType>);
         start();
     }
 
@@ -104,7 +104,7 @@ class Sync {
     function onPushed(code as Number, data as Dictionary or String or Null) as Void {
         failed = code != 200 && code != 201;
         if (!failed) {
-            Application.Storage.setValue("q", queue().slice(_sent, null) as Array<Application.PropertyValueType>);
+            Application.Storage.setValue("q", queue().slice(_sent, null) as Array<Application.Storage.ValueType>);
         }
         pull();
     }
