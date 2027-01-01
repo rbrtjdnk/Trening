@@ -92,10 +92,9 @@ nav svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stro
 .cd{aspect-ratio:1;border:0;border-radius:50%;background:transparent;font-size:15px;color:var(--ink);padding:0}
 .cd.on{background:var(--acc);color:#fff;font-weight:700}
 .cd.two{box-shadow:inset 0 0 0 3px rgba(0,0,0,.28)}
-.cd.td{box-shadow:inset 0 0 0 2px var(--ink)}
-.cd.on.td{box-shadow:inset 0 0 0 2px var(--card),0 0 0 2px var(--ink)}
+.cd{position:relative}
+.cd.td{font-weight:800}.cd.td::after{content:"";position:absolute;left:50%;bottom:14%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:currentColor}
 .cd.sel{outline:3px solid var(--ink);outline-offset:1px}
-.fl{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 2px 12px;font-size:14px}
 .hh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .hh b{font-size:17px}.hh span{color:var(--mut);font-size:13px;white-space:nowrap}
 .hl{margin:10px 0 12px;padding:0;list-style:none}
@@ -141,7 +140,7 @@ select.tx{appearance:auto}
 .fit .btn{border:0;background:var(--soft);border-radius:25px;font-weight:700;min-height:50px}.fit .btn.pri{background:var(--yolk);color:#221a00}.fit .btn.sm{border-radius:25px;min-height:44px;font-size:15px;padding:9px 16px}
 .fit .acts{flex-wrap:wrap}.fit .chip{border:0;background:var(--card);min-height:44px;padding:0 16px;font-size:15px;font-weight:600}.fit .chip.on{background:var(--acc);color:var(--bg)}
 .fit .add{border-radius:20px}.fit .x{width:44px;height:44px;flex:none}.fit .xn{font-size:15px}.fit .xg,.fit .sl,.fit .kv span,.fit .cg i,.fit .eh .t small,.fit .hl li small,.fit .hh span,.fit .note{font-size:13px}
-.fit .cd.on{color:var(--bg)}.fit .savebar{bottom:0;padding:18px 16px 12px}.fit .toast{bottom:90px;font-size:15px;max-width:90vw;text-align:center}
+.fit .cd{font-size:17px}.fit .cd.on{color:var(--bg)}.fit .savebar{bottom:0;padding:18px 16px 12px}.fit .toast{bottom:90px;font-size:15px;max-width:90vw;text-align:center}
 .fit .pn{border-radius:26px 26px 0 0;padding:14px 16px 22px}.fit .ov.top .pn{border-radius:0 0 26px 26px}.fit .ph h3{font-size:24px;font-weight:800;letter-spacing:-.02em}
 .fit button:focus-visible{outline:3px solid #7cc4ff;outline-offset:2px}
 </style>
@@ -157,7 +156,7 @@ if(FIT)document.documentElement.classList.add('fit');
 <nav><div id="nav">
   <button data-a="tab" data-t="train"><svg viewBox="0 0 24 24"><path d="M6.5 6.5v11M17.5 6.5v11M3 9v6M21 9v6M6.5 12h11"/></svg>Tréning</button>
   <button data-a="tab" data-t="ex"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>Cviky</button>
-  <button data-a="tab" data-t="hist"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>História</button>
+  <button data-a="tab" data-t="hist"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Kalendár</button>
 </div></nav>
 <div class="toast" id="toast"></div>
 
@@ -491,26 +490,32 @@ function vEx(){
 const MON=['Január','Február','Marec','Apríl','Máj','Jún','Júl','August','September','Október','November','December'];
 let CAL=(()=>{const d=new Date();return{y:d.getFullYear(),m:d.getMonth()}})(),selDay=null;
 const trn=n=>n+' '+(n===1?'tréning':n>=2&&n<=4?'tréningy':'tréningov');
-function vCal(){
+/* Vybrany den: ten, na ktory tukol, inak dnesok, inak posledny trening v zobrazenom mesiaci. */
+function calSel(){
+  if(selDay)return selDay;
+  const pre=CAL.y+'-'+pad(CAL.m+1)+'-',t=today();if(t.startsWith(pre))return t;
+  const ds=S.workouts.map(w=>w.date).filter(d=>d.startsWith(pre)).sort();return ds.length?ds[ds.length-1]:null;
+}
+const calTo=d=>{selDay=d;CAL={y:+d.slice(0,4),m:+d.slice(5,7)-1}};
+function vCal(sel){
   const off=(new Date(CAL.y,CAL.m,1).getDay()+6)%7,dim=new Date(CAL.y,CAL.m+1,0).getDate();
   const cnt={};S.workouts.forEach(w=>{cnt[w.date]=(cnt[w.date]||0)+1});
   const pre=CAL.y+'-'+pad(CAL.m+1)+'-';let inM=0,cells='';
   for(let i=0;i<off;i++)cells+='<span></span>';
   for(let d=1;d<=dim;d++){
     const k=pre+pad(d),n=cnt[k]||0;if(n)inM++;
-    cells+=`<button class="cd${n?' on':''}${n>1?' two':''}${k===today()?' td':''}${k===selDay?' sel':''}" data-a="cal-day" data-d="${k}">${d}</button>`;
+    cells+=`<button class="cd${n?' on':''}${n>1?' two':''}${k===today()?' td':''}${k===sel?' sel':''}" data-a="cal-day" data-d="${k}" aria-label="${d}. ${CAL.m+1}.${n?', '+trn(n):''}"${k===sel?' aria-pressed="true"':''}>${d}</button>`;
   }
   return `<div class="card cal"><div class="cm"><button class="x" data-a="cal-nav" data-d="-1" aria-label="Predošlý mesiac">‹</button><div><b>${MON[CAL.m]} ${CAL.y}</b><small>${trn(inM)}</small></div><button class="x" data-a="cal-nav" data-d="1" aria-label="Ďalší mesiac">›</button></div>
-  <div class="cg">${['Po','Ut','St','Št','Pi','So','Ne'].map(t=>`<i>${t}</i>`).join('')}${cells}</div></div>`;
+  <div class="cg">${['Po','Ut','St','Št','Pi','So','Ne'].map(t=>`<i>${t}</i>`).join('')}${cells}</div>${CAL.y+'-'+pad(CAL.m+1)===today().slice(0,7)?'':'<button class="btn sm" style="margin-top:12px" data-a="cal-today">Späť na dnešok</button>'}</div>`;
 }
 function vHist(){
-  let ws=sortedW();
-  let h='<h1>História</h1>'+vCal();
-  if(selDay){
-    ws=ws.filter(w=>w.date===selDay);
-    h+=`<div class="fl"><span>Zobrazený deň: <b>${fmtD(selDay)}</b></span><button class="btn sm" data-a="cal-clear">Zrušiť filter</button></div>`;
-    if(!ws.length)h+='<div class="hint">V tento deň nebol zapísaný žiadny tréning.</div>';
-  }else if(!ws.length)h+='<div class="hint">Zatiaľ nemáš žiadny uložený tréning.</div>';
+  const sel=calSel(),ws=sortedW().filter(w=>w.date===sel);
+  let h='<h1>Kalendár</h1>'+vCal(sel);
+  if(sel){
+    h+=`<h2>${sel===today()?'Dnes, ':''}${fmtD(sel)}</h2>`;
+    if(!ws.length)h+=`<div class="hint">V tento deň nie je žiadny tréning.</div>${S.draft?'':`<button class="add" style="margin-bottom:12px" data-a="cal-new" data-d="${sel}">+ Zapísať tréning na tento deň</button>`}`;
+  }else h+='<div class="hint">V tomto mesiaci nie je žiadny tréning. Ťukni na deň a zapíš ho.</div>';
   ws.forEach(w=>{
     h+=`<div class="card hc"><div class="hh"><b>${esc(w.name||'Tréning')}</b><span>${fmtD(w.date)}</span></div><ul class="hl">`;
     w.entries.forEach(e=>{const x=exById(e.ex);h+=`<li><span>${esc(x?x.n:'Neznámy cvik')}</span><span>${smh(e.sets,e.kg,e.reps)}</span></li>`});
@@ -618,9 +623,10 @@ const act={
   'sync-now'(){syncNow(true)},
   'sync-off'(){if(confirmK!=='sync-off'){confirmK='sync-off';render();return}
     SY.token='';SY.last=0;SY.err='';sySave();confirmK=null;render();toast('Synchronizácia vypnutá')},
-  'cal-nav'(b){let m=CAL.m+(+b.dataset.d),y=CAL.y;if(m<0){m=11;y--}if(m>11){m=0;y++}CAL={y,m};render()},
-  'cal-day'(b){selDay=selDay===b.dataset.d?null:b.dataset.d;render()},
-  'cal-clear'(){selDay=null;render()},
+  'cal-nav'(b){let m=CAL.m+(+b.dataset.d),y=CAL.y;if(m<0){m=11;y--}if(m>11){m=0;y++}CAL={y,m};selDay=null;confirmK=null;render()},
+  'cal-day'(b){selDay=b.dataset.d;confirmK=null;render()},
+  'cal-today'(){calTo(today());render()},
+  'cal-new'(b){if(!S.draft)startDraft('',b.dataset.d);tab='train';render();window.scrollTo(0,0)},
   'create-ex'(){const n=$('#cn').value.trim();if(!n){toast('Zadaj názov cviku');$('#cn').focus();return}
     const id='c-'+Date.now();S.custom.push({id,n,g:$('#cg').value});persistCustom();
     const back=SH.back;SH=back?{t:back}:null;render();toast('Cvik vytvorený')},
@@ -629,7 +635,7 @@ const act={
   save(){const d=S.draft;if(!d||!d.entries.length)return;
     const w={id:d.id||'w-'+Date.now(),date:d.date||today(),name:d.name.trim(),entries:d.entries.map(e=>({ex:e.ex,sets:e.sets,kg:e.kg,reps:e.reps||0})),ts:Date.now()};
     const i=S.workouts.findIndex(x=>x.id===w.id);if(i>=0)S.workouts[i]=w;else S.workouts.push(w);
-    persistWorkout(w);S.draft=null;persistDraft();tab='hist';confirmK=null;render();window.scrollTo(0,0);toast('Tréning uložený ✓')},
+    persistWorkout(w);S.draft=null;persistDraft();tab='hist';calTo(w.date);confirmK=null;render();window.scrollTo(0,0);toast('Tréning uložený ✓')},
   discard(){if(confirmK!=='discard'){confirmK='discard';renderBar();return}
     S.draft=null;persistDraft();confirmK=null;render()},
   hedit(b){const w=S.workouts.find(x=>x.id===b.dataset.id);if(!w)return;
