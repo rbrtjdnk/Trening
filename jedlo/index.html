@@ -252,7 +252,7 @@ function vSet(){
 <label class="ck2"><input type="checkbox" id="gadd" ${S.goal.add?'checked':''}>Pripočítať kalórie z tréningu k dennému cieľu</label>
 <div class="acts" style="margin-top:14px"><button class="btn sm pri" data-a="goal">Uložiť ciele</button><button class="btn sm" data-a="calc">Vypočítať podľa postavy</button></div></div>`;
   h+=`<div class="card"><b>Synchronizácia a hodinky</b>`;
-  if(C)h+=`<div style="font-size:14px;margin-top:8px">Repozitár: <b>${esc(C.repo)}</b>${C.sh?' (kľúč z appky Tréning)':''}<br>Posledná synchronizácia: <b>${when(SY.last)}</b><br>Posledné údaje z hodiniek: <b>${when(SY.gar)}</b></div>${SY.err?`<div class="err">${esc(SY.err)}</div>`:''}<div class="acts" style="margin-top:12px"><button class="btn sm" data-a="sync">Synchronizovať teraz</button><button class="btn sm dng" data-a="off">${confirmK==='off'?'Naozaj odpojiť?':'Odpojiť'}</button></div>`;
+  if(C)h+=`<div style="font-size:14px;margin-top:8px">Repozitár: <b>${esc(C.repo)}</b>${C.sh?' (kľúč z appky Tréning)':''}<br>Posledná synchronizácia: <b>${when(SY.last)}</b><br>Posledné údaje z hodiniek: <b>${when(SY.gar)}</b></div>${SY.err?`<div class="err">${esc(SY.err)}</div>`:''}<div class="acts" style="margin-top:12px"><button class="btn sm" data-a="sync">Synchronizovať teraz</button><button class="btn sm" data-a="key">Skopírovať kľúč do hodiniek</button><button class="btn sm dng" data-a="off">${confirmK==='off'?'Naozaj odpojiť?':'Odpojiť'}</button></div>`;
   else h+=`<div class="mut" style="margin-top:4px">Zápisy sa ukladajú v telefóne. Na zálohu a prepojenie s hodinkami zadaj rovnaký kľúč ako v appke Tréning.</div><label for="syr">Repozitár</label><input class="tx" id="syr" value="${esc(SY.repo)}" autocomplete="off" autocapitalize="off" spellcheck="false"><label for="syt">Prístupový kľúč (token)</label><input class="tx" id="syt" type="password" placeholder="github_pat_…" autocomplete="off"><div class="acts" style="margin-top:12px"><button class="btn sm pri" data-a="conn">Pripojiť</button></div>`;
   h+='</div>';
   const F=S.foods.filter(f=>!f.x&&!f.r);
@@ -347,6 +347,7 @@ const A={
     const k=Math.round((10*w+6.25*h-5*a+ +$('#cs1').value)*$('#ca').value*$('#cg').value/10)*10,p=Math.round(w*1.8),f=Math.round(k*.28/9),c=Math.max(0,Math.round((k-p*4-f*9)/4));
     const add=S.goal.add;sheet=null;$('#sheet').innerHTML='';setGoal([k,p,c,f,30],add)},
   sync(){syncNow(true)},
+  async key(){try{await navigator.clipboard.writeText(cred().token);toast('Kľúč skopírovaný')}catch(e){toast('Kopírovanie sa nepodarilo')}},
   conn(){const r=$('#syr').value.trim().replace(/^https?:\/\/github\.com\//,'').replace(/\/+$/,''),t=$('#syt').value.trim();if(!/^[^\/\s]+\/[^\/\s]+$/.test(r)||!t)return toast('Vyplň repozitár aj kľúč');
     SY.repo=r;SY.token=t;SY.off=false;SY.sha={};SY.dirty.meta=1;for(const e of S.log)SY.dirty[e.d.slice(0,7)]=1;sySave();render();syncNow(true)},
   off(){if(confirmK!=='off'){confirmK='off';return render()}confirmK=null;SY.token='';SY.off=true;sySave();render();toast('Synchronizácia vypnutá')}
