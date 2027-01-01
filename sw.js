@@ -1,4 +1,4 @@
-const C='trening-v5';
+const C='trening-v6';
 const FILES=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png','./?fit','jedlo/figtree.woff2','jedlo/figtree-ext.woff2'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 // Maz len vlastne stare cache, appka Fitness ma na tej istej adrese svoju.
