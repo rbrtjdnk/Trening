@@ -6,16 +6,20 @@
 <title>Jedlo</title>
 <meta name="theme-color" content="#17452f">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="jedlo-192.png">
+<link rel="apple-touch-icon" href="jedlo-180.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Jedlo">
+<meta property="og:title" content="Jedlo">
+<meta property="og:description" content="Zápis jedla, vody, tréningov a telesných mier.">
+<meta property="og:image" content="https://rbrtjdnk.github.io/Trening/jedlo/nahlad.png">
+<meta name="twitter:card" content="summary_large_image">
 <style>
 @font-face{font-family:Figtree;src:url(figtree-ext.woff2) format("woff2");font-weight:300 900;font-display:swap;unicode-range:U+0100-02AF,U+1E00-1EFF,U+20A0-20AB}
 @font-face{font-family:Figtree;src:url(figtree.woff2) format("woff2");font-weight:300 900;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122,U+2190-2193,U+2212}
-:root{color-scheme:light dark;--bg:#fff;--card:#f1f5f2;--ink:#14211b;--mut:#57665e;--line:#dde5e0;--acc:#1f6b45;--soft:#dcebe2;--bad:#b3261e;--grn:#17452f;--yolk:#ffc93c;--p:#ff9166;--c:#ffc93c;--f:#b5df83;--b:#8ed0e6}
-@media (prefers-color-scheme:dark){:root{--bg:#101915;--card:#1a2620;--ink:#eef4f0;--mut:#9db0a6;--line:#2a3830;--acc:#6cc495;--soft:#21382c;--bad:#ff8d80;--grn:#143827}}
+:root{color-scheme:light dark;--bg:#fff;--card:#f1f5f2;--ink:#14211b;--mut:#57665e;--line:#dde5e0;--acc:#1f6b45;--soft:#dcebe2;--bad:#b3261e;--grn:#17452f;--yolk:#ffc93c;--p:#ff9166;--c:#ffc93c;--f:#b5df83;--b:#8ed0e6;--wa:#bfe3f2;--wb:#17627f}
+@media (prefers-color-scheme:dark){:root{--bg:#101915;--card:#1a2620;--ink:#eef4f0;--mut:#9db0a6;--line:#2a3830;--acc:#6cc495;--soft:#21382c;--bad:#ff8d80;--grn:#143827;--wa:#1d4a5c;--wb:#2b7591}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Figtree,system-ui,sans-serif}
 body{overflow-x:clip}
@@ -63,7 +67,7 @@ select.tx{appearance:auto}
 .x{border:0;background:transparent;font-size:26px;color:var(--mut);width:44px;height:44px;border-radius:50%}
 .hint{color:var(--mut);text-align:center;padding:20px 10px}
 nav{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);z-index:6;padding-bottom:env(safe-area-inset-bottom)}
-nav>div{max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
+nav>div{max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
 nav button{border:0;background:transparent;padding:8px 0;color:var(--mut);font-size:13px;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:62px}
 nav button.on{color:var(--acc);font-weight:700}
 nav svg{width:52px;height:30px;padding:3px 0;border-radius:15px}
@@ -96,6 +100,12 @@ video{width:100%;border-radius:20px;background:#000;max-height:55vh;object-fit:c
 table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}th{font-weight:500;color:var(--mut)}td,th{padding:8px 0;text-align:right;border-top:1px solid var(--line)}tr:first-child th{border:0}td:first-child,th:first-child{text-align:left}
 .ck2{display:flex;gap:10px;align-items:center;font-size:16px;color:var(--ink);margin-top:14px}.ck2 input{width:24px;height:24px;accent-color:var(--acc);flex:none}
 button:focus-visible,.tx:focus-visible{outline:3px solid #7cc4ff;outline-offset:2px}
+.wat{position:relative;overflow:hidden;background:var(--card);border-radius:20px;margin:12px 0;padding:14px 16px 16px}
+.wat>i{position:absolute;inset:0 auto 0 0;background:var(--wa);transition:width .4s}.wat>*:not(i){position:relative}
+.wat .t{display:flex;justify-content:space-between;align-items:center;width:100%;border:0;background:none;padding:0;text-align:left;min-height:44px}.wat .t b{font-size:24px;font-weight:800}.wat .t span{font-size:15px;color:var(--mut)}
+.wat .acts{margin-top:8px;flex-wrap:nowrap}.wat .acts .btn{flex:1;padding:9px 4px;background:var(--wb);color:#fff}
+.bw{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:8px 0 16px}.bw b{font-size:56px;font-weight:800;letter-spacing:-.04em;line-height:1}.bw small{font-size:20px;font-weight:600}.bw .r{text-align:right;color:#cfe0d6;font-size:15px}.bw .r strong{display:block;color:#fff;font-size:20px}
+.ch .ln{fill:none;stroke:var(--acc);stroke-width:2;stroke-linejoin:round}.ch .pt{fill:var(--acc);stroke:var(--card);stroke-width:2}.ch .pt.sel{fill:var(--ink)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -106,7 +116,8 @@ button:focus-visible,.tx:focus-visible{outline:3px solid #7cc4ff;outline-offset:
 <button data-a="tab" data-t="den"><svg viewBox="0 0 24 24"><path d="M7 3v7a2 2 0 0 0 4 0V3M9 12v9M17 21v-7M17 14c-2 0-3-2-3-5s1.5-6 3-6z"/></svg>Deň</button>
 <button data-a="tab" data-t="pre"><svg viewBox="0 0 24 24"><path d="M5 20v-7M12 20V5M19 20v-10"/></svg>Prehľad</button>
 <button data-a="foto" class="ph1"><svg viewBox="0 0 24 24"><path d="M4 7.5h3.5L9 5h6l1.5 2.5H20V19H4z"/><circle cx="12" cy="13" r="3.2"/></svg>Odfotiť</button>
-<button data-a="tab" data-t="nas"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Nastavenia</button>
+<button data-a="tab" data-t="telo"><svg viewBox="0 0 24 24"><path d="M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM7.5 9.5a6 6 0 0 1 9 0l-2 2h-5zM12 11.5l1-2.5"/></svg>Telo</button>
+<button data-a="tab" data-t="nas"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Nastaviť</button>
 </div></nav>
 <div class="toast" id="toast" role="status"></div>
 <script src="potraviny.js"></script>
@@ -132,12 +143,16 @@ const mealNow=()=>{const h=new Date().getHours();return h<9?0:h<11?1:h<15?2:h<18
 
 /* ---------- data ----------
    log: {id,d:datum,m:jedlo,n:nazov,g:gramy,u:[na 100 g]|null,t:[spolu],ts,x:1 ak zmazane}
+   voda: {id,d,w:ml,ts}   telo: {id:'t-'+datum,d,v:{kg,tuk,pas,...},ts}; su v tom istom zozname, aby sa synchronizovali rovnako
    poradie hodnot vsade: kcal, bielkoviny, sacharidy, tuky, vlaknina */
 const LS='jedlo-v1';
-let S={log:[],foods:[],goal:{v:[2200,150,240,70,30],add:false,ts:0},gar:{tr:{}}};
+let S={log:[],foods:[],goal:{v:[2200,150,240,70,30],add:false,ts:0},gar:{tr:{}},body:{h:0,kg:0,ts:0}};
 try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j)S=Object.assign(S,j)}catch(e){}
 function save(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){toast('Telefón nemá miesto, zápis sa neuložil')}}
-const live=d=>S.log.filter(e=>!e.x&&e.d===d);
+const live=d=>S.log.filter(e=>!e.x&&e.t&&e.d===d);
+const wat=d=>S.log.filter(e=>!e.x&&e.w&&e.d===d).sort((a,b)=>a.ts-b.ts),watS=d=>wat(d).reduce((a,e)=>a+e.w,0),watG=()=>S.goal.w||2500;
+const MET=[['kg','Hmotnosť','kg'],['tuk','Telesný tuk','%'],['pas','Pás','cm'],['hrud','Hrudník','cm'],['boky','Boky','cm'],['ruka','Ruka','cm'],['stehno','Stehno','cm'],['lytko','Lýtko','cm'],['krk','Krk','cm']];
+const body=()=>S.log.filter(e=>!e.x&&e.v).sort((a,b)=>a.d<b.d?-1:1);
 const sumOf=es=>es.reduce((a,e)=>a.map((v,i)=>v+(e.t[i]||0)),[0,0,0,0,0]);
 const trOf=d=>Object.values(S.gar.tr).filter(t=>t.d===d).sort((a,b)=>a.h<b.h?-1:1);
 const goalOf=d=>S.goal.v[0]+(S.goal.add?trOf(d).reduce((a,t)=>a+(t.k||0),0):0);
@@ -159,13 +174,13 @@ function cred(){if(SY.token)return{repo:SY.repo,token:SY.token};if(SY.off)return
 function syncSoon(){if(!cred())return;clearTimeout(syT);syT=setTimeout(syncNow,1500)}
 function b64(s){const u=new TextEncoder().encode(s);let b='';for(let i=0;i<u.length;i+=0x8000)b+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(b)}
 function fileOf(f){
-  if(f==='meta')return JSON.stringify({v:1,foods:S.foods,goal:S.goal,gar:S.gar});
+  if(f==='meta')return JSON.stringify({v:1,foods:S.foods,goal:S.goal,gar:S.gar,body:S.body});
   return JSON.stringify({v:1,log:S.log.filter(e=>e.d.slice(0,7)===f).sort((a,b)=>a.id<b.id?-1:1)})}
 function mergeList(loc,rem){const m=new Map(loc.map(e=>[e.id,e]));for(const e of rem||[]){const l=m.get(e.id);if(!l||(e.ts||0)>(l.ts||0))m.set(e.id,e)}return[...m.values()]}
 function mergeGar(g){if(!g)return;
   for(const[k,v]of Object.entries(g.tr||{}))if(!S.gar.tr[k])S.gar.tr[k]=v}
 function mergeFile(f,j){
-  if(f==='meta'){S.foods=mergeList(S.foods,j.foods);if(j.goal&&(j.goal.ts||0)>(S.goal.ts||0))S.goal=j.goal;mergeGar(j.gar)}
+  if(f==='meta'){S.foods=mergeList(S.foods,j.foods);if(j.goal&&(j.goal.ts||0)>(S.goal.ts||0))S.goal=j.goal;if(j.body&&(j.body.ts||0)>(S.body.ts||0))S.body=j.body;mergeGar(j.gar)}
   else S.log=mergeList(S.log,j.log)}
 class Conflict extends Error{}
 async function syncNow(manual){
@@ -213,7 +228,7 @@ let tab='den',day=today(),lastToday=day,sheet=null,range=7,selD=null,toT,confirm
 function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toT);toT=setTimeout(()=>el.classList.remove('on'),2200)}
 function render(){
   document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
-  $('#app').innerHTML=tab==='den'?vDay():tab==='pre'?vStat():vSet()}
+  $('#app').innerHTML=tab==='den'?vDay():tab==='pre'?vStat():tab==='telo'?vBody():vSet()}
 function vDay(){
   const es=live(day),s=sumOf(es),G=S.goal.v,g=goalOf(day),left=g-s[0];
   const dl=day===today()?'Dnes':day===shift(today(),-1)?'Včera':fmtD(day);
@@ -228,6 +243,8 @@ function vDay(){
   if(tr.length){h+='<div class="card tr">';
     for(const t of tr)h+=`<div class="li"><span>Posilňovanie<small>${esc(t.h)} · ${Math.round(t.s/60)} min</small></span><b>${i0(t.k||0)} kcal</b></div>`;
     h+='</div>'}
+  const w=watS(day),wg=watG();
+  h+=`<div class="wat"><i style="width:${pc(w,wg)}%"></i><button class="t" data-a="wlist"><span>Pitný režim<br><b style="color:var(--ink)">${sk(w/1000)} l</b></span><span>${w>=wg?'cieľ splnený ✓':'z '+sk(wg/1000)+' l'}</span></button><div class="acts"><button class="btn sm" data-a="wadd" data-w="250">+ 250 ml</button><button class="btn sm" data-a="wadd" data-w="500">+ 500 ml</button><button class="btn sm" data-a="wlist">Iné</button></div></div>`;
   MEALS.forEach((n,m)=>{const me=es.filter(e=>e.m===m),k=sumOf(me)[0];
     h+=`<div class="meal"><div class="mh"><span><svg class="mi" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICO[m]}"/></svg><span style="display:block"><b>${n}</b><small>${me.length?i0(k)+' kcal':'zatiaľ nič'}</small></span></span><button class="pls" data-a="add" data-m="${m}" aria-label="Pridať: ${n}">+</button></div>`;
     for(const e of me)h+=`<button class="li" data-a="edit" data-id="${esc(e.id)}"><span>${esc(e.n)}<small>${e.g?sk(e.g)+' g · ':''}B ${i0(e.t[1])} · S ${i0(e.t[2])} · T ${i0(e.t[3])}</small></span><b>${i0(e.t[0])}</b></button>`;
@@ -236,10 +253,10 @@ function vDay(){
   return h}
 function vStat(){
   const ds=[];for(let i=range-1;i>=0;i--)ds.push(shift(today(),-i));
-  const E=ds.map(d=>live(d).length?sumOf(live(d)):null),B=ds.map(d=>trOf(d).reduce((a,t)=>a+(t.k||0),0)),G=S.goal.v[0];
+  const E=ds.map(d=>live(d).length?sumOf(live(d)):null),WA=ds.map(watS),B=ds.map(d=>trOf(d).reduce((a,t)=>a+(t.k||0),0)),G=S.goal.v[0];
   const done=ds.map((d,i)=>({d,e:E[i],b:B[i]})).filter(x=>x.e),n=done.length;
   let h=`<section class="hero"><div><h1>Prehľad</h1><div class="chips">${[7,30].map(r=>`<button class="chip ${r===range?'on':''}" data-a="range" data-r="${r}">${r} dní</button>`).join('')}</div></div></section>`;
-  if(!n&&!B.some(Boolean))return h+'<div class="hint">Za toto obdobie tu ešte nič nie je. Zapíš prvé jedlo a graf sa objaví.</div>';
+  if(!n&&!B.some(Boolean)&&!WA.some(Boolean))return h+'<div class="hint">Za toto obdobie tu ešte nič nie je. Zapíš prvé jedlo a graf sa objaví.</div>';
   const W=340,H=190,l=34,b=20,t=8,top=Math.ceil(Math.max(G,...E.map(e=>e?e[0]:0))*1.05/500)*500,y=v=>t+(H-t-b)*(1-v/top),st=(W-l)/ds.length,bw=Math.min(24,st*.62);
   let g='';const step=top>3000?1000:500;for(let v=0;v<=top;v+=step)g+=`<line class="gl" x1="${l}" x2="${W}" y1="${y(v)}" y2="${y(v)}"/><text x="${l-5}" y="${y(v)+3}" text-anchor="end">${i0(v)}</text>`;
   ds.forEach((d,i)=>{const x=l+st*i+(st-bw)/2;
@@ -252,12 +269,35 @@ function vStat(){
   if(n){const a=done.reduce((s,x)=>s.map((v,i)=>v+x.e[i]/n),[0,0,0,0,0]);
     h+=`<div class="card"><b>Priemer na zapísaný deň</b><div class="pv" style="margin-bottom:0">${a.map((v,i)=>`<div><b>${i0(v)}</b><span>${i?['','Bielk.','Sach.','Tuky','Vlákn.'][i]+' g':'kcal'}</span></div>`).join('')}</div>`;
     h+='</div>'}
+  const wd=WA.filter(Boolean);if(wd.length)h+=`<div class="card"><div class="sum"><span>Voda na zapísaný deň</span><b>${sk(wd.reduce((a,b)=>a+b,0)/wd.length/1000)} l</b></div></div>`;
   const ts=ds.flatMap(d=>trOf(d));if(ts.length)h+=`<div class="card"><div class="sum"><span>Tréningy (${ts.length})</span><div class="r"><b>${i0(ts.reduce((a,t)=>a+(t.k||0),0))} kcal</b></div></div></div>`;
-  h+=`<div class="card"><table><tr><th>Deň</th><th>Zjedené</th><th>Bielk.</th><th>Tréning</th></tr>${ds.map((d,i)=>E[i]||B[i]?`<tr><td>${fmtD(d)}</td><td>${E[i]?i0(E[i][0]):'–'}</td><td>${E[i]?i0(E[i][1])+' g':'–'}</td><td>${B[i]?i0(B[i]):'–'}</td></tr>`:'').reverse().join('')}</table></div>`;
+  h+=`<div class="card"><table><tr><th>Deň</th><th>Zjedené</th><th>Bielk.</th><th>Voda</th><th>Tréning</th></tr>${ds.map((d,i)=>E[i]||B[i]||WA[i]?`<tr><td>${fmtD(d)}</td><td>${E[i]?i0(E[i][0]):'–'}</td><td>${E[i]?i0(E[i][1])+' g':'–'}</td><td>${WA[i]?sk(WA[i]/1000)+' l':'–'}</td><td>${B[i]?i0(B[i]):'–'}</td></tr>`:'').reverse().join('')}</table></div>`;
   return h}
+let met='kg',selB=null;
+function vBody(){const L=body(),K=L.filter(e=>e.v.kg),k=K[K.length-1],M=MET.find(m=>m[0]===met),sg=n=>(n>0?'+':n<0?'−':'')+sk(Math.abs(n));
+  let h='<section class="hero"><div><h1>Telo</h1>';
+  if(k){const f=K[0],bmi=S.body.h?k.v.kg/(S.body.h/100)**2:0;h+=`<div class="bw"><div><b>${sk(k.v.kg)}</b> <small>kg</small></div><div class="r">${K.length>1?`<strong>${sg(r1(k.v.kg-f.v.kg))} kg</strong>od ${fmtD(f.d)}`:'merané '+fmtD(k.d)}</div></div>`;
+    const x=[];if(bmi)x.push('BMI '+sk(bmi));if(S.body.kg)x.push(Math.abs(k.v.kg-S.body.kg)<.05?'cieľ dosiahnutý':'do cieľa '+sk(S.body.kg)+' kg zostáva '+sk(Math.abs(k.v.kg-S.body.kg))+' kg');if(x.length)h+=`<p class="eat" style="text-align:left">${x.join(' · ')}</p>`}
+  else h+='<p class="eat" style="text-align:left">Zapíš si prvé meranie. Stačí aj samotná hmotnosť.</p>';
+  h+='<button class="btn pri" data-a="badd">Zapísať meranie</button></div></section>';
+  if(L.length){const av=MET.filter(m=>L.some(e=>e.v[m[0]])),m=av.includes(M)?M:av[0],pts=L.filter(e=>e.v[m[0]]);
+    h+=`<div class="chips" style="margin-top:14px">${av.map(a=>`<button class="chip ${a===m?'on':''}" data-a="met" data-k="${a[0]}">${a[1]}</button>`).join('')}</div><div class="card">${lineCh(pts,m)}</div>`;
+    h+=`<div class="card"><b>Merania</b><div style="margin-top:8px">${[...L].reverse().map(e=>`<button class="li" data-a="bedit" data-d="${e.d}"><span>${fmtD(e.d)} ${e.d.slice(0,4)}<small>${MET.slice(1).filter(a=>e.v[a[0]]).map(a=>a[1]+' '+sk(e.v[a[0]])+' '+a[2]).join(' · ')}</small></span><b>${e.v.kg?sk(e.v.kg)+' kg':''}</b></button>`).join('')}</div></div>`}
+  return h+`<div class="card"><b>Výška a cieľ</b><div class="g4"><div><label for="bh">Výška (cm)</label><input class="tx" id="bh" inputmode="decimal" value="${S.body.h||''}"></div><div><label for="bk">Cieľová hmotnosť (kg)</label><input class="tx" id="bk" inputmode="decimal" value="${S.body.kg||''}"></div></div><div class="acts" style="margin-top:14px"><button class="btn sm pri" data-a="bset">Uložiť</button></div></div><div class="note">Meraj sa za rovnakých podmienok, najlepšie ráno nalačno. Hmotnosť bežne kolíše o 1 až 2 kg, dôležitejší je smer za niekoľko týždňov.</div>`}
+function lineCh(pts,m){const W=340,H=180,l=40,b=22,t=12,T=e=>new Date(e.d+'T12:00').getTime(),vs=pts.map(e=>e.v[m[0]]),x0=T(pts[0]),x1=T(pts[pts.length-1]);
+  let lo=Math.min(...vs),hi=Math.max(...vs);if(m[0]==='kg'&&S.body.kg&&Math.abs(S.body.kg-vs[vs.length-1])<15){lo=Math.min(lo,S.body.kg);hi=Math.max(hi,S.body.kg)}
+  const st=[1,2,5,10,20,50].find(q=>(Math.ceil(hi/q)-Math.floor(lo/q))<=4)||100;lo=Math.floor(lo/st)*st;hi=Math.ceil(hi/st)*st;if(lo===hi){lo-=st;hi+=st}
+  const X=e=>x1>x0?l+10+(W-l-20)*(T(e)-x0)/(x1-x0):(W+l)/2,Y=v=>t+(H-t-b)*(1-(v-lo)/(hi-lo));let g='';
+  for(let v=lo;v<=hi;v+=st)g+=`<line class="gl" x1="${l}" x2="${W}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${l-6}" y="${Y(v)+4}" text-anchor="end">${v}</text>`;
+  const gl=m[0]==='kg'&&S.body.kg>=lo&&S.body.kg<=hi;if(gl)g+=`<line class="go" x1="${l}" x2="${W}" y1="${Y(S.body.kg)}" y2="${Y(S.body.kg)}"/>`;
+  g+=`<polyline class="ln" points="${pts.map(e=>X(e)+','+Y(e.v[m[0]])).join(' ')}"/>`;const s=pts.find(e=>e.d===selB)||pts[pts.length-1];
+  const D=d=>+d.slice(8)+'. '+ +d.slice(5,7)+'.';g+=`<text x="${X(pts[0])}" y="${H-4}" text-anchor="${x1>x0?'start':'middle'}">${D(pts[0].d)}</text>`;if(x1>x0)g+=`<text x="${X(pts[pts.length-1])}" y="${H-4}" text-anchor="end">${D(pts[pts.length-1].d)}</text>`;
+  if(pts.length<40)pts.forEach(e=>g+=`<circle class="pt ${e===s?'sel':''}" cx="${X(e)}" cy="${Y(e.v[m[0]])}" r="5"/>`);else g+=`<circle class="pt sel" cx="${X(s)}" cy="${Y(s.v[m[0]])}" r="5"/>`;
+  pts.forEach((e,i)=>{const a=i?(X(pts[i-1])+X(e))/2:l,z=i<pts.length-1?(X(pts[i+1])+X(e))/2:W;g+=`<rect x="${a}" y="0" width="${Math.max(0,z-a)}" height="${H}" fill="transparent" data-a="selb" data-d="${e.d}"/>`});
+  return`<div class="tt" style="min-height:24px"><b>${m[1]} ${sk(s.v[m[0]])} ${m[2]}</b> · ${fmtD(s.d)}</div><svg class="ch" viewBox="0 0 ${W} ${H}" role="img" aria-label="${m[1]} v čase, hodnoty sú v zozname meraní nižšie">${g}</svg>${gl?'<div class="lg"><span><i class="d"></i>Cieľová hmotnosť</span></div>':''}`}
 function vSet(){
   const G=S.goal.v,C=cred(),when=t=>t?new Date(t).toLocaleString('sk-SK',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'}):'zatiaľ nie';
-  let h=`<section class="hero"><div><h1>Nastavenia</h1></div></section><div class="card"><b>Denné ciele</b><div class="g4">${NUT.map((n,i)=>`<div><label for="g${i}">${n}${i?' (g)':''}</label><input class="tx" id="g${i}" inputmode="decimal" value="${G[i]}"></div>`).join('')}</div>
+  let h=`<section class="hero"><div><h1>Nastavenia</h1></div></section><div class="card"><b>Denné ciele</b><div class="g4">${NUT.map((n,i)=>`<div><label for="g${i}">${n}${i?' (g)':''}</label><input class="tx" id="g${i}" inputmode="decimal" value="${G[i]}"></div>`).join('')}<div><label for="gw">Voda (l)</label><input class="tx" id="gw" inputmode="decimal" value="${String(watG()/1000).replace('.',',')}"></div></div>
 <label class="ck2"><input type="checkbox" id="gadd" ${S.goal.add?'checked':''}>Pripočítať kalórie z tréningu k dennému cieľu</label>
 <div class="acts" style="margin-top:14px"><button class="btn sm pri" data-a="goal">Uložiť ciele</button><button class="btn sm" data-a="calc">Vypočítať podľa postavy</button></div></div>`;
   h+=`<div class="card"><b>Synchronizácia a hodinky</b>`;
@@ -279,8 +319,10 @@ function drawS(){const o=sheet;let h='';
   if(o.v==='quick'){const t=o.e?o.e.t:[];h=wrap(o.e?'Upraviť':'Len kalórie',`<label for="qn">Názov (nepovinné)</label><input class="tx" id="qn" value="${esc(o.e?o.e.n:'')}" placeholder="napr. obed v reštaurácii" autocomplete="off"><div class="g4">${NUT.map((n,i)=>`<div><label for="k${i}">${n}${i?' (g)':''}</label><input class="tx" id="k${i}" ${i?'':'data-f'} inputmode="decimal" value="${t[i]?r1(t[i]):''}"></div>`).join('')}</div>${selM(o.m)}${btns(o.e)}`)}
   if(o.v==='food'){const f=o.f||{n:'',u:[]};h=wrap(f.id?'Upraviť potravinu':'Nová potravina',`<label for="fn">Názov</label><input class="tx" id="fn" data-f value="${esc(f.n)}" autocomplete="off"><div class="mut" style="margin-top:12px">Hodnoty z obalu na 100 g</div><div class="g4">${NUT.map((n,i)=>`<div><label for="k${i}">${n}${i?' (g)':''}</label><input class="tx" id="k${i}" inputmode="decimal" value="${f.u[i]??''}"></div>`).join('')}<div><label for="fg">Bežná porcia (g)</label><input class="tx" id="fg" inputmode="decimal" value="${f.g||''}"></div></div><div class="acts" style="margin-top:16px"><button class="btn pri" data-a="savefood">Uložiť potravinu</button>${f.id?`<button class="btn dng" data-a="delfood">Vymazať</button>`:''}</div>`)}
   if(o.v==='foto')h=wrap('Z fotky',`<div class="mut">Skontroluj gramáž, kalórie sa prepočítajú.</div><div style="margin-top:10px">${o.it.map((x,i)=>x.off?'':`<div class="fi"><div>${esc(x.n)}<small id="fk${i}"></small></div><input class="tx" id="fg${i}" data-i="${i}" inputmode="decimal" value="${x.g}" aria-label="${esc(x.n)}, gramy"><button class="x" data-a="foff" data-i="${i}" aria-label="Odstrániť: ${esc(x.n)}">×</button></div>`).join('')}</div><div class="pv" id="pv"></div>${o.d===today()?'':`<div class="mut">Zapíše sa na ${fmtD(o.d)}</div>`}${selM(o.m)}<div style="margin-top:16px"><button class="btn pri" data-a="fsave">Zapísať</button></div>`);
+  if(o.v==='water')h=wrap('Pitný režim',`<div class="chips">${[200,300,330,750,1000].map(w=>`<button class="chip" data-a="wadd" data-w="${w}">${i0(w)} ml</button>`).join('')}</div><label for="wm">Vlastné množstvo (ml)</label><div class="row2"><input class="tx" id="wm" inputmode="numeric" data-f><button class="btn pri" data-a="wown">Pridať</button></div>${wat(day).length?`<div style="margin-top:16px">${wat(day).map(e=>`<div class="li"><span>${i0(e.w)} ml<small>${new Date(e.ts).toLocaleTimeString('sk-SK',{hour:'2-digit',minute:'2-digit'})}</small></span><button class="x" data-a="wdel" data-id="${esc(e.id)}" aria-label="Vymazať ${e.w} ml">×</button></div>`).join('')}</div>`:''}`);
+  if(o.v==='body'){const e=body().find(e=>e.d===o.d),l=body().reverse();h=wrap(o.ed?'Upraviť meranie':'Nové meranie',`<label for="bd">Dátum</label><input class="tx" type="date" id="bd" max="${today()}" value="${o.d}"><div class="g4">${MET.map(a=>{const pr=l.find(q=>q.v[a[0]]&&q.d<o.d);return`<div><label for="m-${a[0]}">${a[1]} (${a[2]})</label><input class="tx" id="m-${a[0]}" inputmode="decimal" value="${e&&e.v[a[0]]?String(e.v[a[0]]).replace('.',','):''}" placeholder="${pr?'naposledy '+sk(pr.v[a[0]]):''}"></div>`}).join('')}</div><div class="mut" style="margin-top:12px">Vyplň len to, čo si meral. Ostatné nechaj prázdne.</div><div class="acts" style="margin-top:16px;flex-wrap:nowrap">${o.ed?'<button class="btn dng" data-a="bdel">Vymazať</button>':''}<button class="btn pri" data-a="bsave">Uložiť</button></div>`)}
   if(o.v==='scan')h=wrap('Čiarový kód',`<video id="cam" playsinline muted></video><div class="mut" id="cs" role="status" style="margin:10px 0">Zapínam fotoaparát…</div><div class="row2"><input class="tx" id="ean" inputmode="numeric" placeholder="alebo napíš číslo" aria-label="Číslo čiarového kódu"><button class="btn" data-a="ean">Nájsť</button></div>`);
-  if(o.v==='calc')h=wrap('Výpočet cieľov',`<div class="g4"><div><label for="cs1">Pohlavie</label><select class="tx" id="cs1"><option value="5">Muž</option><option value="-161">Žena</option></select></div><div><label for="cv">Vek</label><input class="tx" id="cv" inputmode="numeric"></div><div><label for="ch">Výška (cm)</label><input class="tx" id="ch" inputmode="decimal"></div><div><label for="cw">Hmotnosť (kg)</label><input class="tx" id="cw" inputmode="decimal"></div></div><label for="ca">Bežná aktivita</label><select class="tx" id="ca"><option value="1.375">Sedavá práca, 1–3 tréningy týždenne</option><option value="1.5" selected>Sedavá práca, 3–5 tréningov týždenne</option><option value="1.7">Veľa pohybu aj mimo tréningu</option></select><label for="cg">Cieľ</label><select class="tx" id="cg"><option value="0.83">Chudnúť</option><option value="1" selected>Udržať hmotnosť</option><option value="1.1">Naberať svaly</option></select><div class="mut" style="margin-top:12px">Odhad podľa Mifflinovej–St Jeorovej rovnice. Po 2–3 týždňoch ho uprav podľa toho, ako sa mení tvoja hmotnosť.</div><button class="btn pri" style="margin-top:14px" data-a="docalc">Vypočítať a uložiť</button>`);
+  if(o.v==='calc')h=wrap('Výpočet cieľov',`<div class="g4"><div><label for="cs1">Pohlavie</label><select class="tx" id="cs1"><option value="5">Muž</option><option value="-161">Žena</option></select></div><div><label for="cv">Vek</label><input class="tx" id="cv" inputmode="numeric"></div><div><label for="ch">Výška (cm)</label><input class="tx" id="ch" inputmode="decimal" value="${S.body.h||''}"></div><div><label for="cw">Hmotnosť (kg)</label><input class="tx" id="cw" inputmode="decimal" value="${(body().filter(e=>e.v.kg).pop()||{v:{}}).v.kg||''}"></div></div><label for="ca">Bežná aktivita</label><select class="tx" id="ca"><option value="1.375">Sedavá práca, 1–3 tréningy týždenne</option><option value="1.5" selected>Sedavá práca, 3–5 tréningov týždenne</option><option value="1.7">Veľa pohybu aj mimo tréningu</option></select><label for="cg">Cieľ</label><select class="tx" id="cg"><option value="0.83">Chudnúť</option><option value="1" selected>Udržať hmotnosť</option><option value="1.1">Naberať svaly</option></select><div class="mut" style="margin-top:12px">Odhad podľa Mifflinovej–St Jeorovej rovnice. Po 2–3 týždňoch ho uprav podľa toho, ako sa mení tvoja hmotnosť.</div><button class="btn pri" style="margin-top:14px" data-a="docalc">Vypočítať a uložiť</button>`);
   $('#sheet').innerHTML=h;if(o.v==='add')results();if(o.v==='amt')preview();if(o.v==='foto')fprev();if(o.v==='scan')startCam()}
 const selM=m=>`<label for="ms">Jedlo dňa</label><select class="tx" id="ms">${MEALS.map((n,i)=>`<option value="${i}" ${i===m?'selected':''}>${n}</option>`).join('')}</select>`;
 const btns=e=>`<div class="acts" style="margin-top:16px;flex-wrap:nowrap">${e?'<button class="btn dng" data-a="del">Vymazať</button>':''}<button class="btn pri" data-a="save">${e?'Uložiť':'Pridať'}</button></div>`;
@@ -366,6 +408,17 @@ const A={
     const k=Math.round((10*w+6.25*h-5*a+ +$('#cs1').value)*$('#ca').value*$('#cg').value/10)*10,p=Math.round(w*1.8),f=Math.round(k*.28/9),c=Math.max(0,Math.round((k-p*4-f*9)/4));
     const add=S.goal.add;sheet=null;$('#sheet').innerHTML='';setGoal([k,p,c,f,30],add)},
   sync(){syncNow(true)},
+  wadd(b){const w=Math.round(+b.dataset.w);putLog({id:uid('w'),d:day,w});if(sheet)closeS();else render();toast('+ '+i0(w)+' ml')},
+  wown(){const w=Math.round(num($('#wm').value));if(!w||w>5000)return toast('Zadaj množstvo v ml, najviac 5 000');A.wadd({dataset:{w}})},
+  wlist(){openS({v:'water'})},wdel(b){delLog(b.dataset.id);drawS()},
+  met(b){met=b.dataset.k;selB=null;render()},selb(b){selB=b.dataset.d;render()},
+  badd(){openS({v:'body',d:today()})},bedit(b){openS({v:'body',d:b.dataset.d,ed:true})},
+  bsave(){const d=$('#bd').value,v={};if(!/^\d{4}-\d\d-\d\d$/.test(d)||d>today())return toast('Skontroluj dátum');
+    for(const[k]of MET){const n=r1(num($('#m-'+k).value));if(n)v[k]=n}if(!Object.keys(v).length)return toast('Vyplň aspoň jednu hodnotu');if(v.tuk>75)return toast('Skontroluj percento tuku');if(v.kg&&(v.kg<25||v.kg>350))return toast('Skontroluj hmotnosť');
+    if(!sheet.ed||sheet.d!==d){const e=body().find(e=>e.d===d);if(e)for(const k in e.v)if(!(k in v))v[k]=e.v[k]}
+    if(sheet.ed&&sheet.d!==d)delLog('t-'+sheet.d);putLog({id:'t-'+d,d,v});selB=null;closeS();toast('Uložené')},
+  bdel(){delLog('t-'+sheet.d);selB=null;closeS();toast('Vymazané')},
+  bset(){S.body={h:num($('#bh').value),kg:num($('#bk').value),ts:Date.now()};touch('meta');render();toast('Uložené')},
   foto(){const m=sheet&&sheet.v==='add'?sheet.m:mealNow();try{localStorage.setItem(FK,JSON.stringify({d:day,m,t:Date.now()}))}catch(e){}const a=document.createElement('a');a.href=FOTO;a.target='_blank';a.rel='noopener';a.click()},
   foff(b){sheet.m=+$('#ms').value;sheet.it[b.dataset.i].off=true;if(sheet.it.every(x=>x.off))closeS();else drawS()},
   fsave(){const m=+$('#ms').value,a=sheet.it.filter(x=>!x.off&&num(x.g));if(!a.length)return toast('Zadaj množstvo');for(const x of a){const g=num(x.g);putLog({id:uid('j'),d:sheet.d,m,n:x.n,g,u:x.u,t:calcT(x.u,g)})}closeS();toast('Zapísané')},
@@ -374,7 +427,7 @@ const A={
     SY.repo=r;SY.token=t;SY.off=false;SY.sha={};SY.dirty.meta=1;for(const e of S.log)SY.dirty[e.d.slice(0,7)]=1;sySave();render();syncNow(true)},
   off(){if(confirmK!=='off'){confirmK='off';return render()}confirmK=null;SY.token='';SY.off=true;sySave();render();toast('Synchronizácia vypnutá')}
 };
-function setGoal(v,add){if(!v[0])return toast('Zadaj denné kalórie');S.goal={v,add:add??$('#gadd').checked,ts:Date.now()};touch('meta');render();toast('Ciele uložené')}
+function setGoal(v,add){if(!v[0])return toast('Zadaj denné kalórie');const gw=$('#gw');S.goal={v,add:add??$('#gadd').checked,w:add===undefined&&gw&&num(gw.value)?Math.round(num(gw.value)*(num(gw.value)<20?1000:1)):watG(),ts:Date.now()};touch('meta');render();toast('Ciele uložené')}
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(b&&A[b.dataset.a])A[b.dataset.a](b,ev)});
 document.addEventListener('input',ev=>{if(ev.target.id==='q'){sheet.q=ev.target.value;sheet.on=null;results()}if(ev.target.id==='gr')preview();if(sheet&&sheet.v==='foto'&&ev.target.dataset.i){sheet.it[ev.target.dataset.i].g=ev.target.value;fprev()}});
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&sheet)closeS();if(ev.key==='Enter'&&ev.target.tagName==='INPUT'){if(ev.target.id==='q'&&sheet.q.trim())online();else if(ev.target.id==='ean')A.ean();else if(sheet&&(sheet.v==='amt'||sheet.v==='quick'))A.save()}});
