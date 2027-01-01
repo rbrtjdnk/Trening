@@ -1,0 +1,20 @@
+<resources>
+  <strings>
+    <string id="AppName">Tréning</string>
+    <string id="RepoTitle">Repozitár s dátami</string>
+    <string id="TokenTitle">Prístupový kľúč (token)</string>
+    <string id="Save">Uložiť</string>
+    <string id="Resume">Pokračovať</string>
+    <string id="Discard">Zahodiť</string>
+    <string id="DiscardQ">Zahodiť tréning?</string>
+  </strings>
+  <drawables><bitmap id="LauncherIcon" filename="launcher.png"/></drawables>
+  <properties>
+    <property id="repo" type="string">rbrtjdnk/Trening-data</property>
+    <property id="token" type="string"></property>
+  </properties>
+  <settings>
+    <setting propertyKey="@Properties.repo" title="@Strings.RepoTitle"><settingConfig type="alphaNumeric" maxLength="100"/></setting>
+    <setting propertyKey="@Properties.token" title="@Strings.TokenTitle"><settingConfig type="alphaNumeric" maxLength="200"/></setting>
+  </settings>
+</resources>
