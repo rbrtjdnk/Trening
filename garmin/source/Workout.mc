@@ -70,17 +70,13 @@ class Workout {
         var t = Gregorian.info(start, Time.FORMAT_SHORT);
         var sec = 0;
         var kcal = 0;
-        var avg = 0;
-        var max = 0;
         if (i != null) {
             if (i.timerTime != null) { sec = (i.timerTime as Number) / 1000; }
             if (i.calories != null) { kcal = i.calories as Number; }
-            if (i.averageHeartRate != null) { avg = i.averageHeartRate as Number; }
-            if (i.maxHeartRate != null) { max = i.maxHeartRate as Number; }
         }
         return "{\"id\":" + start.value() + ",\"d\":\"" + ymd(start) + "\",\"h\":\""
             + t.hour.format("%02d") + ":" + t.min.format("%02d") + "\",\"s\":" + sec
-            + ",\"k\":" + kcal + ",\"ah\":" + avg + ",\"mh\":" + max + "}";
+            + ",\"k\":" + kcal + "}";
     }
 }
 

@@ -119,7 +119,7 @@ const mealNow=()=>{const h=new Date().getHours();return h<9?0:h<11?1:h<15?2:h<18
    log: {id,d:datum,m:jedlo,n:nazov,g:gramy,u:[na 100 g]|null,t:[spolu],ts,x:1 ak zmazane}
    poradie hodnot vsade: kcal, bielkoviny, sacharidy, tuky, vlaknina */
 const LS='jedlo-v1';
-let S={log:[],foods:[],goal:{v:[2200,150,240,70,30],add:false,ts:0},gar:{days:{},tr:{}}};
+let S={log:[],foods:[],goal:{v:[2200,150,240,70,30],add:false,ts:0},gar:{tr:{}}};
 try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j)S=Object.assign(S,j)}catch(e){}
 function save(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){toast('Telefón nemá miesto, zápis sa neuložil')}}
 const live=d=>S.log.filter(e=>!e.x&&e.d===d);
@@ -132,8 +132,7 @@ function touch(f){SY.dirty[f]=(SY.dirty[f]||0)+1;save();sySave();syncSoon()}
 
 /* ---------- synchronizacia (sukromny GitHub repozitar) ----------
    data/jedlo/RRRR-MM.json  zapisy po mesiacoch
-   data/jedlo/meta.json     ciele, vlastne potraviny, udaje z hodiniek
-   data/jedlo/suhrn.txt     dnesny sucet, cita ho appka v hodinkach
+   data/jedlo/meta.json     ciele, vlastne potraviny, treningy z hodiniek
    data/garmin/*.json       schranka, kam pisu hodinky; po nacitani sa vyprazdni */
 const SYL='jedlo-sync-v1';
 let SY={repo:'rbrtjdnk/Trening-data',token:'',last:0,err:'',sha:{},dirty:{}},syT,syBusy=false,syAgain=false;
@@ -149,12 +148,10 @@ function fileOf(f){
   return JSON.stringify({v:1,log:S.log.filter(e=>e.d.slice(0,7)===f).sort((a,b)=>a.id<b.id?-1:1)})}
 function mergeList(loc,rem){const m=new Map(loc.map(e=>[e.id,e]));for(const e of rem||[]){const l=m.get(e.id);if(!l||(e.ts||0)>(l.ts||0))m.set(e.id,e)}return[...m.values()]}
 function mergeGar(g){if(!g)return;
-  for(const[d,v]of Object.entries(g.days||{})){const l=S.gar.days[d];if(!l||(v.ts||0)>(l.ts||0))S.gar.days[d]=v}
   for(const[k,v]of Object.entries(g.tr||{}))if(!S.gar.tr[k])S.gar.tr[k]=v}
 function mergeFile(f,j){
   if(f==='meta'){S.foods=mergeList(S.foods,j.foods);if(j.goal&&(j.goal.ts||0)>(S.goal.ts||0))S.goal=j.goal;mergeGar(j.gar)}
   else S.log=mergeList(S.log,j.log)}
-function summary(){const d=today(),s=sumOf(live(d));return[d,s[0],goalOf(d),s[1],S.goal.v[1]].map((v,i)=>i?Math.round(v):v).join(';')}
 class Conflict extends Error{}
 async function syncNow(manual){
   const C=cred();if(!C)return;
@@ -178,8 +175,7 @@ async function syncNow(manual){
       const inbox=(await ls('data/garmin')).filter(f=>f.name.endsWith('.json'));let got=0;
       for(const f of inbox){let j;const txt=await raw('data/garmin/'+encodeURIComponent(f.name));
         try{j=JSON.parse(txt)}catch(e){continue}
-        f.ok=true;got++;const ts=(+j.ts||0)*1000,g={days:{},tr:{}};
-        for(const[d,k,s]of j.days||[])g.days[d]={k,s,ts};
+        f.ok=true;got++;const ts=(+j.ts||0)*1000,g={tr:{}};
         for(const t of j.tr||[])g.tr[t.id]=t;
         mergeGar(g);SY.gar=Math.max(SY.gar||0,ts)}
       if(got)SY.dirty.meta=(SY.dirty.meta||0)+1;
@@ -188,7 +184,6 @@ async function syncNow(manual){
         SY.sha[n]=await put(n,fileOf(f),files[n]);if(SY.dirty[f]===v)delete SY.dirty[f];sySave()}
       // Az ked su udaje z hodiniek ulozene v meta.json, vyprazdni schranku.
       for(const f of inbox)if(f.ok)await fetch(base+'data/garmin/'+encodeURIComponent(f.name),{method:'DELETE',headers:H,body:JSON.stringify({message:'Garmin nacitane',sha:f.sha})});
-      const sm=summary();if(SY.sm!==sm||!files['suhrn.txt']){await put('suhrn.txt',sm,files['suhrn.txt']);SY.sm=sm}
       break;
     }catch(e){if(e instanceof Conflict&&att<2)continue;throw e}}
     SY.last=Date.now();SY.err='';if(manual===true)toast('Synchronizované ✓');
@@ -213,10 +208,9 @@ function vDay(){
 <div class="bar"><i style="width:${pc(s[0],g)}%"></i></div><div class="mac">`;
   for(let i=1;i<5;i++)h+=`<div><span>${NUT[i]}</span><b>${i0(s[i])} g</b><span>z ${i0(G[i])} g</span><div class="bar"><i style="width:${pc(s[i],G[i])}%"></i></div></div>`;
   h+='</div></div>';
-  const gd=S.gar.days[day],tr=trOf(day);
-  if(gd||tr.length){h+=`<div class="card ml"><div class="mh"><b>Garmin</b></div>`;
-    if(gd)h+=`<div class="li"><span>Spálené ${day===today()?'doteraz':'za deň'}<small>${i0(gd.s||0)} krokov</small></span><b>${i0(gd.k)} kcal</b></div>`;
-    for(const t of tr)h+=`<div class="li"><span>Tréning ${esc(t.h)}<small>${Math.round(t.s/60)} min${t.ah?' · priemerný tep '+(+t.ah):''}${t.mh?' · max. '+(+t.mh):''}</small></span><b>${i0(t.k||0)} kcal</b></div>`;
+  const tr=trOf(day);
+  if(tr.length){h+=`<div class="card ml"><div class="mh"><b>Tréning</b></div>`;
+    for(const t of tr)h+=`<div class="li"><span>Posilňovanie<small>${esc(t.h)} · ${Math.round(t.s/60)} min</small></span><b>${i0(t.k||0)} kcal</b></div>`;
     h+='</div>'}
   MEALS.forEach((n,m)=>{const me=es.filter(e=>e.m===m),k=sumOf(me)[0];
     h+=`<div class="card ml"><div class="mh"><span><b>${n}</b>${me.length?`<small>${i0(k)} kcal</small>`:''}</span><button class="pls" data-a="add" data-m="${m}" aria-label="Pridať: ${n}">+</button></div>`;
@@ -226,25 +220,24 @@ function vDay(){
   return h}
 function vStat(){
   const ds=[];for(let i=range-1;i>=0;i--)ds.push(shift(today(),-i));
-  const E=ds.map(d=>live(d).length?sumOf(live(d)):null),B=ds.map(d=>S.gar.days[d]?.k||0),G=S.goal.v[0];
+  const E=ds.map(d=>live(d).length?sumOf(live(d)):null),B=ds.map(d=>trOf(d).reduce((a,t)=>a+(t.k||0),0)),G=S.goal.v[0];
   const done=ds.map((d,i)=>({d,e:E[i],b:B[i]})).filter(x=>x.e),n=done.length;
   let h=`<h1>Prehľad</h1><div class="chips">${[7,30].map(r=>`<button class="chip ${r===range?'on':''}" data-a="range" data-r="${r}">${r} dní</button>`).join('')}</div>`;
   if(!n&&!B.some(Boolean))return h+'<div class="hint">Za toto obdobie tu ešte nič nie je. Zapíš prvé jedlo a graf sa objaví.</div>';
-  const W=340,H=190,l=34,b=20,t=8,top=Math.ceil(Math.max(G,...E.map(e=>e?e[0]:0),...B)*1.05/500)*500,y=v=>t+(H-t-b)*(1-v/top),st=(W-l)/ds.length,bw=Math.min(24,st*.62);
+  const W=340,H=190,l=34,b=20,t=8,top=Math.ceil(Math.max(G,...E.map(e=>e?e[0]:0))*1.05/500)*500,y=v=>t+(H-t-b)*(1-v/top),st=(W-l)/ds.length,bw=Math.min(24,st*.62);
   let g='';const step=top>3000?1000:500;for(let v=0;v<=top;v+=step)g+=`<line class="gl" x1="${l}" x2="${W}" y1="${y(v)}" y2="${y(v)}"/><text x="${l-5}" y="${y(v)+3}" text-anchor="end">${i0(v)}</text>`;
   ds.forEach((d,i)=>{const x=l+st*i+(st-bw)/2;
     if(E[i]&&E[i][0]>0){const yy=y(E[i][0]),r=Math.min(4,bw/2,y(0)-yy);g+=`<path class="b ${selD===d?'sel':''}" d="M${x} ${y(0)}V${yy+r}q0 ${-r} ${r} ${-r}h${bw-2*r}q${r} 0 ${r} ${r}V${y(0)}z"/>`}
-    if(B[i])g+=`<line class="m" x1="${x-2}" x2="${x+bw+2}" y1="${y(B[i])}" y2="${y(B[i])}"/>`;
     if(range===7||i%7===1)g+=`<text x="${x+bw/2}" y="${H-5}" text-anchor="middle">${range===7?DN[new Date(d+'T12:00').getDay()]:+d.slice(8)+'.'+ +d.slice(5,7)+'.'}</text>`;
     g+=`<rect x="${l+st*i}" y="0" width="${st}" height="${H}" fill="transparent" data-a="sel" data-d="${d}"/>`});
   g+=`<line class="go" x1="${l}" x2="${W}" y1="${y(G)}" y2="${y(G)}"/>`;
-  const si=ds.indexOf(selD),tt=si<0?'Ťukni na deň a uvidíš podrobnosti.':`<b>${fmtD(selD)}</b> · zjedené ${E[si]?i0(E[si][0])+' kcal':'nezapísané'}${B[si]?' · spálené '+i0(B[si])+' kcal':''}${E[si]?`<br><span class="mut">B ${i0(E[si][1])} g · S ${i0(E[si][2])} g · T ${i0(E[si][3])} g</span>`:''}`;
-  h+=`<div class="card"><div class="tt">${tt}</div><svg class="ch" viewBox="0 0 ${W} ${H}" role="img" aria-label="Kalórie za posledných ${range} dní, hodnoty sú v tabuľke nižšie">${g}</svg><div class="lg"><span><i></i>Zjedené (kcal)</span><span><i class="l"></i>Spálené podľa Garminu</span><span><i class="d"></i>Cieľ</span></div></div>`;
+  const si=ds.indexOf(selD),tt=si<0?'Ťukni na deň a uvidíš podrobnosti.':`<b>${fmtD(selD)}</b> · zjedené ${E[si]?i0(E[si][0])+' kcal':'nezapísané'}${B[si]?' · tréning '+i0(B[si])+' kcal':''}${E[si]?`<br><span class="mut">B ${i0(E[si][1])} g · S ${i0(E[si][2])} g · T ${i0(E[si][3])} g</span>`:''}`;
+  h+=`<div class="card"><div class="tt">${tt}</div><svg class="ch" viewBox="0 0 ${W} ${H}" role="img" aria-label="Kalórie za posledných ${range} dní, hodnoty sú v tabuľke nižšie">${g}</svg><div class="lg"><span><i></i>Zjedené (kcal)</span><span><i class="d"></i>Cieľ</span></div></div>`;
   if(n){const a=done.reduce((s,x)=>s.map((v,i)=>v+x.e[i]/n),[0,0,0,0,0]);
     h+=`<div class="card"><b>Priemer na zapísaný deň</b><div class="pv" style="margin-bottom:0">${a.map((v,i)=>`<div><b>${i0(v)}</b><span>${i?['','Bielk.','Sach.','Tuky','Vlákn.'][i]+' g':'kcal'}</span></div>`).join('')}</div>`;
-    const f=done.filter(x=>x.b&&x.d!==today());if(f.length){const q=f.reduce((s,x)=>s+x.e[0]-x.b,0)/f.length;h+=`<div class="mut" style="margin-top:12px">Oproti výdaju z Garminu: priemerne ${q<0?'o '+i0(-q)+' kcal menej':'o '+i0(q)+' kcal viac'} denne (${f.length} ${f.length===1?'deň':f.length<5?'dni':'dní'} s oboma údajmi, bez dneška).</div>`}
     h+='</div>'}
-  h+=`<div class="card"><table><tr><th>Deň</th><th>Zjedené</th><th>Bielk.</th><th>Spálené</th></tr>${ds.map((d,i)=>E[i]||B[i]?`<tr><td>${fmtD(d)}</td><td>${E[i]?i0(E[i][0]):'–'}</td><td>${E[i]?i0(E[i][1])+' g':'–'}</td><td>${B[i]?i0(B[i]):'–'}</td></tr>`:'').reverse().join('')}</table></div>`;
+  const ts=ds.flatMap(d=>trOf(d));if(ts.length)h+=`<div class="card"><div class="sum"><span>Tréningy (${ts.length})</span><div class="r"><b>${i0(ts.reduce((a,t)=>a+(t.k||0),0))} kcal</b></div></div></div>`;
+  h+=`<div class="card"><table><tr><th>Deň</th><th>Zjedené</th><th>Bielk.</th><th>Tréning</th></tr>${ds.map((d,i)=>E[i]||B[i]?`<tr><td>${fmtD(d)}</td><td>${E[i]?i0(E[i][0]):'–'}</td><td>${E[i]?i0(E[i][1])+' g':'–'}</td><td>${B[i]?i0(B[i]):'–'}</td></tr>`:'').reverse().join('')}</table></div>`;
   return h}
 function vSet(){
   const G=S.goal.v,C=cred(),when=t=>t?new Date(t).toLocaleString('sk-SK',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'}):'zatiaľ nie';
@@ -252,7 +245,7 @@ function vSet(){
 <label class="ck2"><input type="checkbox" id="gadd" ${S.goal.add?'checked':''}>Pripočítať kalórie z tréningu k dennému cieľu</label>
 <div class="acts" style="margin-top:14px"><button class="btn sm pri" data-a="goal">Uložiť ciele</button><button class="btn sm" data-a="calc">Vypočítať podľa postavy</button></div></div>`;
   h+=`<div class="card"><b>Synchronizácia a hodinky</b>`;
-  if(C)h+=`<div style="font-size:14px;margin-top:8px">Repozitár: <b>${esc(C.repo)}</b>${C.sh?' (kľúč z appky Tréning)':''}<br>Posledná synchronizácia: <b>${when(SY.last)}</b><br>Posledné údaje z hodiniek: <b>${when(SY.gar)}</b></div>${SY.err?`<div class="err">${esc(SY.err)}</div>`:''}<div class="acts" style="margin-top:12px"><button class="btn sm" data-a="sync">Synchronizovať teraz</button><button class="btn sm" data-a="key">Skopírovať kľúč do hodiniek</button><button class="btn sm dng" data-a="off">${confirmK==='off'?'Naozaj odpojiť?':'Odpojiť'}</button></div>`;
+  if(C)h+=`<div style="font-size:14px;margin-top:8px">Repozitár: <b>${esc(C.repo)}</b>${C.sh?' (kľúč z appky Tréning)':''}<br>Posledná synchronizácia: <b>${when(SY.last)}</b><br>Posledný tréning z hodiniek: <b>${when(SY.gar)}</b></div>${SY.err?`<div class="err">${esc(SY.err)}</div>`:''}<div class="acts" style="margin-top:12px"><button class="btn sm" data-a="sync">Synchronizovať teraz</button><button class="btn sm" data-a="key">Skopírovať kľúč do hodiniek</button><button class="btn sm dng" data-a="off">${confirmK==='off'?'Naozaj odpojiť?':'Odpojiť'}</button></div>`;
   else h+=`<div class="mut" style="margin-top:4px">Zápisy sa ukladajú v telefóne. Na zálohu a prepojenie s hodinkami zadaj rovnaký kľúč ako v appke Tréning.</div><label for="syr">Repozitár</label><input class="tx" id="syr" value="${esc(SY.repo)}" autocomplete="off" autocapitalize="off" spellcheck="false"><label for="syt">Prístupový kľúč (token)</label><input class="tx" id="syt" type="password" placeholder="github_pat_…" autocomplete="off"><div class="acts" style="margin-top:12px"><button class="btn sm pri" data-a="conn">Pripojiť</button></div>`;
   h+='</div>';
   const F=S.foods.filter(f=>!f.x&&!f.r);

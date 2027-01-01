@@ -30,10 +30,11 @@ class MainView extends WatchUi.View {
     private function drawHome(dc as Graphics.Dc) as Void {
         text(dc, 0.22, Graphics.FONT_SMALL, Graphics.COLOR_WHITE, "Tréning");
         text(dc, 0.44, Graphics.FONT_LARGE, GREEN, "START");
-        var f = app().sync.food();
-        if (f != null) {
-            text(dc, 0.66, Graphics.FONT_TINY, Graphics.COLOR_WHITE, f[0] + " / " + f[1] + " kcal");
-            text(dc, 0.79, Graphics.FONT_XTINY, Graphics.COLOR_LT_GRAY, "B " + f[2] + " / " + f[3] + " g");
+        var sync = app().sync;
+        if (!sync.connected()) {
+            text(dc, 0.70, Graphics.FONT_XTINY, Graphics.COLOR_LT_GRAY, "Bez prepojenia");
+        } else if (sync.waiting() > 0) {
+            text(dc, 0.70, Graphics.FONT_XTINY, Graphics.COLOR_LT_GRAY, "Na odoslanie: " + sync.waiting());
         }
     }
 
