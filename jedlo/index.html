@@ -156,6 +156,26 @@ function save(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){toast('T
 const live=d=>S.log.filter(e=>!e.x&&e.t&&e.d===d);
 const wat=d=>S.log.filter(e=>!e.x&&e.w&&e.d===d).sort((a,b)=>a.ts-b.ts),watS=d=>wat(d).reduce((a,e)=>a+e.w,0),watG=()=>S.goal.w||2500;
 const MET=[['kg','Hmotnosť','kg'],['tuk','Telesný tuk','%'],['pas','Pás','cm'],['hrud','Hrudník','cm'],['boky','Boky','cm'],['ruka','Ruka','cm'],['stehno','Stehno','cm'],['lytko','Lýtko','cm'],['krk','Krk','cm']];
+/* odvodene hodnoty: tuk z obvodov (rovnica US Navy), ak nie je zmerany, a z neho tukova a beztukova hmota */
+const DMET=[...MET.slice(0,2),['bt','Beztuková hmota','kg'],['fm','Tuková hmota','kg'],...MET.slice(2)];
+function derive(e){const v={...e.v},c=S.body.c,h=S.body.h;let est=false;
+  if(!v.tuk&&v.pas&&v.krk&&h&&c){const L=Math.log10;const t=c.s>0?(v.pas>v.krk?495/(1.0324-.19077*L(v.pas-v.krk)+.15456*L(h))-450:0):(v.boky&&v.pas+v.boky>v.krk?495/(1.29579-.35004*L(v.pas+v.boky-v.krk)+.221*L(h))-450:0);if(t>3&&t<60){v.tuk=r1(t);est=true}}
+  if(v.kg&&v.tuk){v.fm=r1(v.kg*v.tuk/100);v.bt=r1(v.kg-v.fm)}return{...e,v,est}}
+/* ---------- vypocet dennych cielov ---------- */
+const GOALS=[['r','Schudnúť tuk a zvýšiť podiel svalov',.85],['c','Schudnúť čo najviac tuku',.8],['u','Udržať hmotnosť',1],['n','Nabrať svaly',1.1]];
+function plan(c,w,h,age,tuk){const bmi=w/(h/100)**2,bmr=10*w+6.25*h-5*age+c.s,G=GOALS.find(x=>x[0]===c.g);let f=G[2],low=false;
+  if(f<1&&(bmi<20||age<18)){f=1;low=true}
+  const k=Math.round(Math.max(bmr*c.a*f,f<1?bmr:0)/10)*10,rw=Math.min(w,27*(h/100)**2);
+  const p=Math.round(tuk&&f<1?2.5*w*(1-tuk/100):rw*(f<1?2:1.8)),t=Math.round(f<1?Math.max(rw*.8,k*.25/9):k*.28/9),fib=Math.max(30,Math.round(k*.014));
+  return{v:[k,p,Math.max(0,Math.round((k-p*4-t*9)/4)),t,fib],tdee:Math.round(bmr*c.a/10)*10,low}}
+const lastB=k=>{const e=body().map(derive).filter(e=>e.v[k]).pop();return e?e.v[k]:0};
+function calcIn(){const w=num($('#cw').value),h=num($('#ch').value),age=num($('#cv').value),c={s:+$('#cs1').value,a:+$('#ca').value,g:$('#cg').value,by:new Date().getFullYear()-age};
+  return w>=30&&w<=350&&h>=120&&h<=230&&age>=10&&age<=100?{w,h,age,c,...plan(c,w,h,age,lastB('tuk'))}:null}
+function cprev(){const o=calcIn(),e=$('#cp');if(!o){e.innerHTML='<div class="mut">Vyplň vek, výšku a hmotnosť a tu uvidíš ciele.</div>';return}
+  e.innerHTML=`<div class="pv">${pvH(o.v)}</div><div class="mut">Denný výdaj je asi ${i0(o.tdee)} kcal${o.v[0]<o.tdee?', cieľ je o '+i0(o.tdee-o.v[0])+' kcal nižší':''}.${o.low?' Pri tvojom veku alebo hmotnosti appka kalórie neznižuje. Chudnutie prober s lekárom.':''}</div>`}
+/* ked sa hmotnost zmeni aspon o 1 kg, vypocitane ciele sa prepocitaju; rucne zadane zostavaju */
+function autoGoal(){const c=S.body.c,w=lastB('kg');if(!c||!S.goal.kg||!w||!S.body.h||Math.abs(w-S.goal.kg)<1)return false;
+  S.goal={...S.goal,v:plan(c,w,S.body.h,new Date().getFullYear()-c.by,lastB('tuk')).v,kg:w,ts:Date.now()};touch('meta');return true}
 const body=()=>S.log.filter(e=>!e.x&&e.v).sort((a,b)=>a.d<b.d?-1:1);
 const sumOf=es=>es.reduce((a,e)=>a.map((v,i)=>v+(e.t[i]||0)),[0,0,0,0,0]);
 const trOf=d=>Object.values(S.gar.tr).filter(t=>t.d===d).sort((a,b)=>a.h<b.h?-1:1);
@@ -252,6 +272,7 @@ function vDay(){
 <p class="eat">Zjedené <b>${i0(s[0])}</b> z ${i0(g)} kcal</p><div class="mac">`;
   for(let i=1;i<5;i++)h+=`<div><span>${NUT[i]}</span><b>${i0(s[i])} g</b><span>z ${i0(G[i])} g</span><div class="bar"><i style="width:${pc(s[i],G[i])}%;background:var(--${'-pcfb'[i]})"></i></div></div>`;
   h+='</div></div></section>';
+  if(!S.body.c)h+='<div class="card"><b>Nastav si ciele na chudnutie tuku</b><div class="mut" style="margin:4px 0 12px">Kalórie a bielkoviny sa vypočítajú podľa tvojej postavy tak, aby si zhodil tuk a udržal svaly.</div><button class="btn sm pri" data-a="calc">Nastaviť ciele</button></div>';
   const tr=trOf(day),di=dia(day);
   if(tr.length||di.length){h+='<div class="card tr">';
     for(const t of tr)h+=`<div class="li"><span>Posilňovanie<small>${esc(t.h)} · ${Math.round(t.s/60)} min</small></span><b>${i0(t.k||0)} kcal</b></div>`;
@@ -288,32 +309,35 @@ function vStat(){
   h+=`<div class="card"><table><tr><th>Deň</th><th>Zjedené</th><th>Bielk.</th><th>Voda</th><th>Tréning</th></tr>${ds.map((d,i)=>E[i]||B[i]||WA[i]?`<tr><td>${fmtD(d)}</td><td>${E[i]?i0(E[i][0]):'–'}</td><td>${E[i]?i0(E[i][1])+' g':'–'}</td><td>${WA[i]?sk(WA[i]/1000)+' l':'–'}</td><td>${B[i]?i0(B[i]):'–'}</td></tr>`:'').reverse().join('')}</table></div>`;
   return h}
 let met='kg',selB=null;
-function vBody(){const L=body(),K=L.filter(e=>e.v.kg),k=K[K.length-1],M=MET.find(m=>m[0]===met),sg=n=>(n>0?'+':n<0?'−':'')+sk(Math.abs(n));
+function vBody(){const L=body().map(derive),K=L.filter(e=>e.v.kg),k=K[K.length-1],M=DMET.find(m=>m[0]===met),sg=n=>(n>0?'+':n<0?'−':'')+sk(Math.abs(n));
   let h='<section class="hero"><div><h1>Telo</h1>'+GEAR;
   if(k){const f=K[0],bmi=S.body.h?k.v.kg/(S.body.h/100)**2:0;h+=`<div class="bw"><div><b>${sk(k.v.kg)}</b> <small>kg</small></div><div class="r">${K.length>1?`<strong>${sg(r1(k.v.kg-f.v.kg))} kg</strong>od ${fmtD(f.d)}`:'merané '+fmtD(k.d)}</div></div>`;
-    const x=[];if(bmi)x.push('BMI '+sk(bmi));if(S.body.kg)x.push(Math.abs(k.v.kg-S.body.kg)<.05?'cieľ dosiahnutý':'do cieľa '+sk(S.body.kg)+' kg zostáva '+sk(Math.abs(k.v.kg-S.body.kg))+' kg');if(x.length)h+=`<p class="eat" style="text-align:left">${x.join(' · ')}</p>`}
+    const x=[];if(bmi)x.push('BMI '+sk(bmi));if(S.body.kg)x.push(Math.abs(k.v.kg-S.body.kg)<.05?'cieľ dosiahnutý':'do cieľa '+sk(S.body.kg)+' kg zostáva '+sk(Math.abs(k.v.kg-S.body.kg))+' kg');if(x.length)h+=`<p class="eat" style="text-align:left">${x.join(' · ')}</p>`;
+    const Z=L.filter(e=>e.v.bt),z=Z[Z.length-1],a=Z.find(e=>e.est===(z&&z.est));
+    if(z)h+=`<div class="mac" style="grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:16px">${[['Telesný tuk',sk(z.v.tuk)+' %',a!==z?sg(r1(z.v.tuk-a.v.tuk))+' %':S.body.tuk?'cieľ '+sk(S.body.tuk)+' %':z.est?'odhad':''],['Tuková hmota',sk(z.v.fm)+' kg',a!==z?sg(r1(z.v.fm-a.v.fm))+' kg':''],['Svaly a ostatné',sk(z.v.bt)+' kg',a!==z?sg(r1(z.v.bt-a.v.bt))+' kg':'']].map(q=>`<div><span>${q[0]}</span><b>${q[1]}</b><span>${q[2]}</span></div>`).join('')}</div>`;
+    else h+='<p class="eat" style="text-align:left">Ak chceš vidieť pomer tuku a svalov, zapíš aj telesný tuk z váhy, alebo obvod pásu a krku.</p>'}
   else h+='<p class="eat" style="text-align:left">Zapíš si prvé meranie. Stačí aj samotná hmotnosť.</p>';
   h+='<button class="btn pri" data-a="badd">Zapísať meranie</button></div></section>';
-  if(L.length){const av=MET.filter(m=>L.some(e=>e.v[m[0]])),m=av.includes(M)?M:av[0],pts=L.filter(e=>e.v[m[0]]);
+  if(L.length){const av=DMET.filter(m=>L.some(e=>e.v[m[0]])),m=av.includes(M)?M:av[0],pts=L.filter(e=>e.v[m[0]]);
     h+=`<div class="chips" style="margin-top:14px">${av.map(a=>`<button class="chip ${a===m?'on':''}" data-a="met" data-k="${a[0]}">${a[1]}</button>`).join('')}</div><div class="card">${lineCh(pts,m)}</div>`;
-    h+=`<div class="card"><b>Merania</b><div style="margin-top:8px">${[...L].reverse().map(e=>`<button class="li" data-a="bedit" data-d="${e.d}"><span>${fmtD(e.d)} ${e.d.slice(0,4)}<small>${MET.slice(1).filter(a=>e.v[a[0]]).map(a=>a[1]+' '+sk(e.v[a[0]])+' '+a[2]).join(' · ')}</small></span><b>${e.v.kg?sk(e.v.kg)+' kg':''}</b></button>`).join('')}</div></div>`}
-  return h+`<div class="card"><b>Výška a cieľ</b><div class="g4"><div><label for="bh">Výška (cm)</label><input class="tx" id="bh" inputmode="decimal" value="${S.body.h||''}"></div><div><label for="bk">Cieľová hmotnosť (kg)</label><input class="tx" id="bk" inputmode="decimal" value="${S.body.kg||''}"></div></div><div class="acts" style="margin-top:14px"><button class="btn sm pri" data-a="bset">Uložiť</button></div></div><div class="note">Meraj sa za rovnakých podmienok, najlepšie ráno nalačno. Hmotnosť bežne kolíše o 1 až 2 kg, dôležitejší je smer za niekoľko týždňov.</div>`}
+    h+=`<div class="card"><b>Merania</b><div style="margin-top:8px">${[...L].reverse().map(e=>`<button class="li" data-a="bedit" data-d="${e.d}"><span>${fmtD(e.d)} ${e.d.slice(0,4)}<small>${MET.slice(1).filter(a=>e.v[a[0]]).map(a=>a[1]+' '+sk(e.v[a[0]])+' '+a[2]+(a[0]==='tuk'&&e.est?' (odhad)':'')).join(' · ')}</small></span><b>${e.v.kg?sk(e.v.kg)+' kg':''}</b></button>`).join('')}</div></div>`}
+  return h+`<div class="card"><b>Výška a cieľ</b><div class="g4"><div><label for="bh">Výška (cm)</label><input class="tx" id="bh" inputmode="decimal" value="${S.body.h||''}"></div><div><label for="bk">Cieľová hmotnosť (kg)</label><input class="tx" id="bk" inputmode="decimal" value="${S.body.kg||''}"></div><div><label for="bt">Cieľový telesný tuk (%)</label><input class="tx" id="bt" inputmode="decimal" value="${S.body.tuk||''}"></div></div><div class="acts" style="margin-top:14px"><button class="btn sm pri" data-a="bset">Uložiť</button></div></div><div class="note">Meraj sa za rovnakých podmienok, najlepšie ráno nalačno. Hmotnosť bežne kolíše o 1 až 2 kg, dôležitejší je smer za niekoľko týždňov. Svaly a ostatné sú všetko okrem tuku, teda aj voda a kosti. Keď klesá tuk a toto číslo drží alebo rastie, podiel svalov sa zvyšuje.</div>`}
 function lineCh(pts,m){const W=340,H=180,l=40,b=22,t=12,T=e=>new Date(e.d+'T12:00').getTime(),vs=pts.map(e=>e.v[m[0]]),x0=T(pts[0]),x1=T(pts[pts.length-1]);
-  let lo=Math.min(...vs),hi=Math.max(...vs);if(m[0]==='kg'&&S.body.kg&&Math.abs(S.body.kg-vs[vs.length-1])<15){lo=Math.min(lo,S.body.kg);hi=Math.max(hi,S.body.kg)}
+  const tg=m[0]==='kg'?S.body.kg:m[0]==='tuk'?S.body.tuk:0;let lo=Math.min(...vs),hi=Math.max(...vs);if(tg&&Math.abs(tg-vs[vs.length-1])<15){lo=Math.min(lo,tg);hi=Math.max(hi,tg)}
   const st=[1,2,5,10,20,50].find(q=>(Math.ceil(hi/q)-Math.floor(lo/q))<=4)||100;lo=Math.floor(lo/st)*st;hi=Math.ceil(hi/st)*st;if(lo===hi){lo-=st;hi+=st}
   const X=e=>x1>x0?l+10+(W-l-20)*(T(e)-x0)/(x1-x0):(W+l)/2,Y=v=>t+(H-t-b)*(1-(v-lo)/(hi-lo));let g='';
   for(let v=lo;v<=hi;v+=st)g+=`<line class="gl" x1="${l}" x2="${W}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${l-6}" y="${Y(v)+4}" text-anchor="end">${v}</text>`;
-  const gl=m[0]==='kg'&&S.body.kg>=lo&&S.body.kg<=hi;if(gl)g+=`<line class="go" x1="${l}" x2="${W}" y1="${Y(S.body.kg)}" y2="${Y(S.body.kg)}"/>`;
+  const gl=tg&&tg>=lo&&tg<=hi;if(gl)g+=`<line class="go" x1="${l}" x2="${W}" y1="${Y(tg)}" y2="${Y(tg)}"/>`;
   g+=`<polyline class="ln" points="${pts.map(e=>X(e)+','+Y(e.v[m[0]])).join(' ')}"/>`;const s=pts.find(e=>e.d===selB)||pts[pts.length-1];
   const D=d=>+d.slice(8)+'. '+ +d.slice(5,7)+'.';g+=`<text x="${X(pts[0])}" y="${H-4}" text-anchor="${x1>x0?'start':'middle'}">${D(pts[0].d)}</text>`;if(x1>x0)g+=`<text x="${X(pts[pts.length-1])}" y="${H-4}" text-anchor="end">${D(pts[pts.length-1].d)}</text>`;
   if(pts.length<40)pts.forEach(e=>g+=`<circle class="pt ${e===s?'sel':''}" cx="${X(e)}" cy="${Y(e.v[m[0]])}" r="5"/>`);else g+=`<circle class="pt sel" cx="${X(s)}" cy="${Y(s.v[m[0]])}" r="5"/>`;
   pts.forEach((e,i)=>{const a=i?(X(pts[i-1])+X(e))/2:l,z=i<pts.length-1?(X(pts[i+1])+X(e))/2:W;g+=`<rect x="${a}" y="0" width="${Math.max(0,z-a)}" height="${H}" fill="transparent" data-a="selb" data-d="${e.d}"/>`});
-  return`<div class="tt" style="min-height:24px"><b>${m[1]} ${sk(s.v[m[0]])} ${m[2]}</b> · ${fmtD(s.d)}</div><svg class="ch" viewBox="0 0 ${W} ${H}" role="img" aria-label="${m[1]} v čase, hodnoty sú v zozname meraní nižšie">${g}</svg>${gl?'<div class="lg"><span><i class="d"></i>Cieľová hmotnosť</span></div>':''}`}
+  return`<div class="tt" style="min-height:24px"><b>${m[1]} ${sk(s.v[m[0]])} ${m[2]}</b> · ${fmtD(s.d)}${s.est&&['tuk','bt','fm'].includes(m[0])?' · odhad z obvodov':''}</div><svg class="ch" viewBox="0 0 ${W} ${H}" role="img" aria-label="${m[1]} v čase, hodnoty sú v zozname meraní nižšie">${g}</svg>${gl?'<div class="lg"><span><i class="d"></i>Cieľ</span></div>':''}`}
 function vSet(){
   const G=S.goal.v,C=cred(),when=t=>t?new Date(t).toLocaleString('sk-SK',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'}):'zatiaľ nie';
   let h=`<section class="hero"><div><h1>Nastavenia</h1></div></section><div class="card"><b>Denné ciele</b><div class="g4">${NUT.map((n,i)=>`<div><label for="g${i}">${n}${i?' (g)':''}</label><input class="tx" id="g${i}" inputmode="decimal" value="${G[i]}"></div>`).join('')}<div><label for="gw">Voda (l)</label><input class="tx" id="gw" inputmode="decimal" value="${String(watG()/1000).replace('.',',')}"></div></div>
 <label class="ck2"><input type="checkbox" id="gadd" ${S.goal.add?'checked':''}>Pripočítať kalórie z tréningu k dennému cieľu</label>
-<div class="acts" style="margin-top:14px"><button class="btn sm pri" data-a="goal">Uložiť ciele</button><button class="btn sm" data-a="calc">Vypočítať podľa postavy</button></div></div>`;
+<div class="acts" style="margin-top:14px"><button class="btn sm pri" data-a="goal">Uložiť ciele</button><button class="btn sm" data-a="calc">Vypočítať podľa cieľa</button></div></div>`;
   h+=`<div class="card"><b>Synchronizácia a hodinky</b>`;
   if(C)h+=`<div style="font-size:14px;margin-top:8px">Repozitár: <b>${esc(C.repo)}</b>${C.sh?'':''}<br>Posledná synchronizácia: <b>${when(SY.last)}</b><br>Posledný tréning z hodiniek: <b>${when(SY.gar)}</b></div>${SY.err?`<div class="err">${esc(SY.err)}</div>`:''}<div class="acts" style="margin-top:12px"><button class="btn sm" data-a="sync">Synchronizovať teraz</button><button class="btn sm" data-a="key">Skopírovať kľúč do hodiniek</button><button class="btn sm dng" data-a="off">${confirmK==='off'?'Naozaj odpojiť?':'Odpojiť'}</button></div>`;
   else h+=`<div class="mut" style="margin-top:4px">Zápisy sa ukladajú v telefóne. Na zálohu a prepojenie s hodinkami zadaj svoj prístupový kľúč. Platí pre jedlo aj tréningy.</div><label for="syr">Repozitár</label><input class="tx" id="syr" value="${esc(SY.repo)}" autocomplete="off" autocapitalize="off" spellcheck="false"><label for="syt">Prístupový kľúč (token)</label><input class="tx" id="syt" type="password" placeholder="github_pat_…" autocomplete="off"><div class="acts" style="margin-top:12px"><button class="btn sm pri" data-a="conn">Pripojiť</button></div>`;
@@ -336,8 +360,9 @@ function drawS(){const o=sheet;let h='';
   if(o.v==='water')h=wrap('Pitný režim',`<div class="chips">${[200,300,330,750,1000].map(w=>`<button class="chip" data-a="wadd" data-w="${w}">${i0(w)} ml</button>`).join('')}</div><label for="wm">Vlastné množstvo (ml)</label><div class="row2"><input class="tx" id="wm" inputmode="numeric" data-f><button class="btn pri" data-a="wown">Pridať</button></div>${wat(day).length?`<div style="margin-top:16px">${wat(day).map(e=>`<div class="li"><span>${i0(e.w)} ml<small>${new Date(e.ts).toLocaleTimeString('sk-SK',{hour:'2-digit',minute:'2-digit'})}</small></span><button class="x" data-a="wdel" data-id="${esc(e.id)}" aria-label="Vymazať ${e.w} ml">×</button></div>`).join('')}</div>`:''}`);
   if(o.v==='body'){const e=body().find(e=>e.d===o.d),l=body().reverse();h=wrap(o.ed?'Upraviť meranie':'Nové meranie',`<label for="bd">Dátum</label><input class="tx" type="date" id="bd" max="${today()}" value="${o.d}"><div class="g4">${MET.map(a=>{const pr=l.find(q=>q.v[a[0]]&&q.d<o.d);return`<div><label for="m-${a[0]}">${a[1]} (${a[2]})</label><input class="tx" id="m-${a[0]}" inputmode="decimal" value="${e&&e.v[a[0]]?String(e.v[a[0]]).replace('.',','):''}" placeholder="${pr?'naposledy '+sk(pr.v[a[0]]):''}"></div>`}).join('')}</div><div class="mut" style="margin-top:12px">Vyplň len to, čo si meral. Ostatné nechaj prázdne.</div><div class="acts" style="margin-top:16px;flex-wrap:nowrap">${o.ed?'<button class="btn dng" data-a="bdel">Vymazať</button>':''}<button class="btn pri" data-a="bsave">Uložiť</button></div>`)}
   if(o.v==='scan')h=wrap('Čiarový kód',`<video id="cam" playsinline muted></video><div class="mut" id="cs" role="status" style="margin:10px 0">Zapínam fotoaparát…</div><div class="row2"><input class="tx" id="ean" inputmode="numeric" placeholder="alebo napíš číslo" aria-label="Číslo čiarového kódu"><button class="btn" data-a="ean">Nájsť</button></div>`);
-  if(o.v==='calc')h=wrap('Výpočet cieľov',`<div class="g4"><div><label for="cs1">Pohlavie</label><select class="tx" id="cs1"><option value="5">Muž</option><option value="-161">Žena</option></select></div><div><label for="cv">Vek</label><input class="tx" id="cv" inputmode="numeric"></div><div><label for="ch">Výška (cm)</label><input class="tx" id="ch" inputmode="decimal" value="${S.body.h||''}"></div><div><label for="cw">Hmotnosť (kg)</label><input class="tx" id="cw" inputmode="decimal" value="${(body().filter(e=>e.v.kg).pop()||{v:{}}).v.kg||''}"></div></div><label for="ca">Bežná aktivita</label><select class="tx" id="ca"><option value="1.375">Sedavá práca, 1–3 tréningy týždenne</option><option value="1.5" selected>Sedavá práca, 3–5 tréningov týždenne</option><option value="1.7">Veľa pohybu aj mimo tréningu</option></select><label for="cg">Cieľ</label><select class="tx" id="cg"><option value="0.83">Chudnúť</option><option value="1" selected>Udržať hmotnosť</option><option value="1.1">Naberať svaly</option></select><div class="mut" style="margin-top:12px">Odhad podľa Mifflinovej–St Jeorovej rovnice. Po 2–3 týždňoch ho uprav podľa toho, ako sa mení tvoja hmotnosť.</div><button class="btn pri" style="margin-top:14px" data-a="docalc">Vypočítať a uložiť</button>`);
-  $('#sheet').innerHTML=h;if(o.v==='add')results();if(o.v==='amt')preview();if(o.v==='foto')fprev();if(o.v==='scan')startCam()}
+  if(o.v==='calc'){const c=S.body.c||{s:5,a:1.375,g:'r'},op=(l,v)=>l.map(x=>`<option value="${x[0]}" ${x[0]==v?'selected':''}>${x[1]}</option>`).join('');
+    h=wrap('Denné ciele',`<label for="cg">Môj cieľ</label><select class="tx" id="cg">${op(GOALS,c.g)}</select><div class="g4"><div><label for="cs1">Pohlavie</label><select class="tx" id="cs1">${op([[5,'Muž'],[-161,'Žena']],c.s)}</select></div><div><label for="cv">Vek</label><input class="tx" id="cv" inputmode="numeric" value="${c.by?new Date().getFullYear()-c.by:''}"></div><div><label for="ch">Výška (cm)</label><input class="tx" id="ch" inputmode="decimal" value="${S.body.h||''}"></div><div><label for="cw">Hmotnosť (kg)</label><input class="tx" id="cw" inputmode="decimal" value="${lastB('kg')||''}"></div></div><label for="ca">Bežná aktivita</label><select class="tx" id="ca">${op([[1.375,'Sedavá práca, 1 – 3 tréningy týždenne'],[1.5,'Sedavá práca, 4 – 5 tréningov týždenne'],[1.7,'Veľa pohybu aj mimo tréningu']],c.a)}</select><div id="cp"></div><button class="btn pri" style="margin-top:14px" data-a="docalc">Použiť tieto ciele</button>`)}
+  $('#sheet').innerHTML=h;if(o.v==='calc')cprev();if(o.v==='add')results();if(o.v==='amt')preview();if(o.v==='foto')fprev();if(o.v==='scan')startCam()}
 const selM=m=>`<label for="ms">Jedlo dňa</label><select class="tx" id="ms">${MEALS.map((n,i)=>`<option value="${i}" ${i===m?'selected':''}>${n}</option>`).join('')}</select>`;
 const btns=e=>`<div class="acts" style="margin-top:16px;flex-wrap:nowrap">${e?'<button class="btn dng" data-a="del">Vymazať</button>':''}<button class="btn pri" data-a="save">${e?'Uložiť':'Pridať'}</button></div>`;
 const calcT=(u,g)=>u.map(v=>r1(v*g/100));
@@ -433,9 +458,10 @@ const A={
   delfood(){const id=sheet.f.id;S.foods=S.foods.map(f=>f.id===id?{id,n:'',u:[],x:1,ts:Date.now()}:f);touch('meta');closeS()},
   goal(){setGoal(NUT.map((_,i)=>num($('#g'+i).value)))},
   calc(){openS({v:'calc'})},
-  docalc(){const w=num($('#cw').value),h=num($('#ch').value),a=num($('#cv').value);if(!w||!h||!a)return toast('Vyplň vek, výšku a hmotnosť');
-    const k=Math.round((10*w+6.25*h-5*a+ +$('#cs1').value)*$('#ca').value*$('#cg').value/10)*10,p=Math.round(w*1.8),f=Math.round(k*.28/9),c=Math.max(0,Math.round((k-p*4-f*9)/4));
-    const add=S.goal.add;sheet=null;$('#sheet').innerHTML='';setGoal([k,p,c,f,30],add)},
+  docalc(){const o=calcIn();if(!o)return toast('Skontroluj vek, výšku a hmotnosť');
+    if(lastB('kg')!==o.w){const d=today(),e=body().find(e=>e.d===d);putLog({id:'t-'+d,d,v:{...(e?e.v:{}),kg:o.w}})}
+    S.body={...S.body,h:o.h,c:o.c,ts:Date.now()};S.goal={...S.goal,v:o.v,add:false,w:S.goal.w||Math.round(Math.min(4000,Math.max(2000,o.w*33))/250)*250,kg:o.w,ts:Date.now()};
+    touch('meta');closeS();toast('Denné ciele sú nastavené')},
   sync(){syncNow(true)},
   wadd(b){const w=Math.round(+b.dataset.w);putLog({id:uid('w'),d:day,w});if(sheet)closeS();else render();toast('+ '+i0(w)+' ml')},
   wown(){const w=Math.round(num($('#wm').value));if(!w||w>5000)return toast('Zadaj množstvo v ml, najviac 5 000');A.wadd({dataset:{w}})},
@@ -445,9 +471,9 @@ const A={
   bsave(){const d=$('#bd').value,v={};if(!/^\d{4}-\d\d-\d\d$/.test(d)||d>today())return toast('Skontroluj dátum');
     for(const[k]of MET){const n=r1(num($('#m-'+k).value));if(n)v[k]=n}if(!Object.keys(v).length)return toast('Vyplň aspoň jednu hodnotu');if(v.tuk>75)return toast('Skontroluj percento tuku');if(v.kg&&(v.kg<25||v.kg>350))return toast('Skontroluj hmotnosť');
     if(!sheet.ed||sheet.d!==d){const e=body().find(e=>e.d===d);if(e)for(const k in e.v)if(!(k in v))v[k]=e.v[k]}
-    if(sheet.ed&&sheet.d!==d)delLog('t-'+sheet.d);putLog({id:'t-'+d,d,v});selB=null;closeS();toast('Uložené')},
+    if(sheet.ed&&sheet.d!==d)delLog('t-'+sheet.d);putLog({id:'t-'+d,d,v});selB=null;const ag=autoGoal();closeS();toast(ag?'Uložené, denné ciele sú prepočítané':'Uložené')},
   bdel(){delLog('t-'+sheet.d);selB=null;closeS();toast('Vymazané')},
-  bset(){S.body={h:num($('#bh').value),kg:num($('#bk').value),ts:Date.now()};touch('meta');render();toast('Uložené')},
+  bset(){S.body={...S.body,h:num($('#bh').value),kg:num($('#bk').value),tuk:num($('#bt').value),ts:Date.now()};touch('meta');render();toast('Uložené')},
   foto(){const m=sheet&&sheet.v==='add'?sheet.m:mealNow();try{localStorage.setItem(FK,JSON.stringify({d:day,m,t:Date.now()}))}catch(e){}const a=document.createElement('a');a.href=FOTO;a.target='_blank';a.rel='noopener';a.click()},
   foff(b){sheet.m=+$('#ms').value;sheet.it[b.dataset.i].off=true;if(sheet.it.every(x=>x.off))closeS();else drawS()},
   fsave(){const m=+$('#ms').value,a=sheet.it.filter(x=>!x.off&&num(x.g));if(!a.length)return toast('Zadaj množstvo');for(const x of a){const g=num(x.g);putLog({id:uid('j'),d:sheet.d,m,n:x.n,g,u:x.u,t:calcT(x.u,g)})}closeS();toast('Zapísané')},
@@ -458,7 +484,7 @@ const A={
 };
 function setGoal(v,add){if(!v[0])return toast('Zadaj denné kalórie');const gw=$('#gw');S.goal={v,add:add??$('#gadd').checked,w:add===undefined&&gw&&num(gw.value)?Math.round(num(gw.value)*(num(gw.value)<20?1000:1)):watG(),ts:Date.now()};touch('meta');render();toast('Ciele uložené')}
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(b&&A[b.dataset.a])A[b.dataset.a](b,ev)});
-document.addEventListener('input',ev=>{if(ev.target.id==='q'){sheet.q=ev.target.value;sheet.on=null;results()}if(ev.target.id==='gr')preview();if(sheet&&sheet.v==='foto'&&ev.target.dataset.i){sheet.it[ev.target.dataset.i].g=ev.target.value;fprev()}});
+document.addEventListener('input',ev=>{if(ev.target.id==='q'){sheet.q=ev.target.value;sheet.on=null;results()}if(ev.target.id==='gr')preview();if(sheet&&sheet.v==='calc')cprev();if(sheet&&sheet.v==='foto'&&ev.target.dataset.i){sheet.it[ev.target.dataset.i].g=ev.target.value;fprev()}});
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&sheet)closeS();if(ev.key==='Enter'&&ev.target.tagName==='INPUT'){if(ev.target.id==='q'&&sheet.q.trim())online();else if(ev.target.id==='ean')A.ean();else if(sheet&&(sheet.v==='amt'||sheet.v==='quick'))A.save()}});
 render();syncSoon();fromPhoto();addEventListener('hashchange',fromPhoto);
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
