@@ -1,6 +1,6 @@
 {
- "name": "Jedlo",
- "short_name": "Jedlo",
+ "name": "Fitness",
+ "short_name": "Fitness",
  "start_url": "./",
  "scope": "./",
  "id": "./",
@@ -11,19 +11,19 @@
  "lang": "sk",
  "icons": [
   {
-   "src": "jedlo-192.png",
+   "src": "fitness-192.png",
    "sizes": "192x192",
    "type": "image/png",
    "purpose": "any maskable"
   },
   {
-   "src": "jedlo-512.png",
+   "src": "fitness-512.png",
    "sizes": "512x512",
    "type": "image/png",
    "purpose": "any maskable"
   }
  ],
- "description": "Zápis jedla, vody, tréningov a telesných mier.",
+ "description": "Tréningy, jedlo, voda a telesné miery v jednej appke.",
  "screenshots": [
   {
    "src": "ukazka-1.png",
@@ -31,6 +31,13 @@
    "type": "image/png",
    "form_factor": "narrow",
    "label": "Denný prehľad"
+  },
+  {
+   "src": "ukazka-3.png",
+   "sizes": "780x1688",
+   "type": "image/png",
+   "form_factor": "narrow",
+   "label": "Tréning"
   },
   {
    "src": "ukazka-2.png",

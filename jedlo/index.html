@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover">
-<title>Jedlo</title>
+<title>Fitness</title>
 <meta name="theme-color" content="#17452f">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="jedlo-192.png">
-<link rel="apple-touch-icon" href="jedlo-180.png">
+<link rel="icon" href="fitness-192.png">
+<link rel="apple-touch-icon" href="fitness-180.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Jedlo">
-<meta property="og:title" content="Jedlo">
-<meta property="og:description" content="Zápis jedla, vody, tréningov a telesných mier.">
+<meta name="apple-mobile-web-app-title" content="Fitness">
+<meta property="og:title" content="Fitness">
+<meta property="og:description" content="Tréningy, jedlo, voda a telesné miery v jednej appke.">
 <meta property="og:image" content="https://rbrtjdnk.github.io/Trening/jedlo/nahlad.png">
 <meta name="twitter:card" content="summary_large_image">
 <style>
@@ -107,17 +107,21 @@ button:focus-visible,.tx:focus-visible{outline:3px solid #7cc4ff;outline-offset:
 .bw{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:8px 0 16px}.bw b{font-size:56px;font-weight:800;letter-spacing:-.04em;line-height:1}.bw small{font-size:20px;font-weight:600}.bw .r{text-align:right;color:#cfe0d6;font-size:15px}.bw .r strong{display:block;color:#fff;font-size:20px}
 .ch .ln{fill:none;stroke:var(--acc);stroke-width:2;stroke-linejoin:round}.ch .pt{fill:var(--acc);stroke:var(--card);stroke-width:2}.ch .pt.sel{fill:var(--ink)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#fr{position:fixed;inset:0 0 calc(63px + env(safe-area-inset-bottom)) 0;padding-top:env(safe-area-inset-top);background:var(--grn);z-index:5}#fr[hidden]{display:none}#fr iframe{width:100%;height:100%;border:0;display:block}
+.hero>div{position:relative}.gear{position:absolute;right:-10px;top:0;border:0;background:none;color:#fff;width:48px;height:48px;padding:11px}.hero h1+.gear{top:-8px}.gear svg{width:26px;height:26px;display:block;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
+.dn{padding:0 44px}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <div id="sheet"></div>
+<div id="fr" hidden></div>
 <nav><div id="nav">
 <button data-a="tab" data-t="den"><svg viewBox="0 0 24 24"><path d="M7 3v7a2 2 0 0 0 4 0V3M9 12v9M17 21v-7M17 14c-2 0-3-2-3-5s1.5-6 3-6z"/></svg>Deň</button>
-<button data-a="tab" data-t="pre"><svg viewBox="0 0 24 24"><path d="M5 20v-7M12 20V5M19 20v-10"/></svg>Prehľad</button>
+<button data-a="tab" data-t="tre"><svg viewBox="0 0 24 24"><path d="M6.5 6.5v11M17.5 6.5v11M3 9v6M21 9v6M6.5 12h11"/></svg>Tréning</button>
 <button data-a="foto" class="ph1"><svg viewBox="0 0 24 24"><path d="M4 7.5h3.5L9 5h6l1.5 2.5H20V19H4z"/><circle cx="12" cy="13" r="3.2"/></svg>Odfotiť</button>
 <button data-a="tab" data-t="telo"><svg viewBox="0 0 24 24"><path d="M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1zM7.5 9.5a6 6 0 0 1 9 0l-2 2h-5zM12 11.5l1-2.5"/></svg>Telo</button>
-<button data-a="tab" data-t="nas"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Nastaviť</button>
+<button data-a="tab" data-t="pre"><svg viewBox="0 0 24 24"><path d="M5 20v-7M12 20V5M19 20v-10"/></svg>Prehľad</button>
 </div></nav>
 <div class="toast" id="toast" role="status"></div>
 <script src="potraviny.js"></script>
@@ -226,22 +230,32 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(day===
 /* ---------- obrazovky ---------- */
 let tab='den',day=today(),lastToday=day,sheet=null,range=7,selD=null,toT,confirmK=null;
 function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toT);toT=setTimeout(()=>el.classList.remove('on'),2200)}
+const GEAR='<button class="gear" data-a="tab" data-t="nas" aria-label="Nastavenia"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button>';
+/* Treningovy dennik je povodna appka ../index.html vlozena v ramci. Ma vlastne data aj plany, tu sa z nich len cita. */
+const TRL='trening-denník-v1';
+const dia=d=>{try{return(JSON.parse(localStorage.getItem(TRL)).workouts||[]).filter(w=>w.date===d&&Array.isArray(w.entries))}catch(e){return[]}};
+function frame(){const f=$('#fr');if(!f.firstChild){const i=document.createElement('iframe');i.src='../?fit';i.title='Tréningový denník';f.append(i)}f.hidden=tab!=='tre'}
+addEventListener('storage',e=>{if(e.key===TRL&&tab==='den'&&!sheet)render()});
+addEventListener('message',e=>{if(e.origin===location.origin&&e.data&&e.data.fit==='nas'){tab='nas';render();scrollTo(0,0)}});
+const cvik=n=>n+' '+(n===1?'cvik':n>1&&n<5?'cviky':'cvikov');
 function render(){
+  frame();
   document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
-  $('#app').innerHTML=tab==='den'?vDay():tab==='pre'?vStat():tab==='telo'?vBody():vSet()}
+  $('#app').innerHTML=tab==='den'?vDay():tab==='pre'?vStat():tab==='telo'?vBody():tab==='nas'?vSet():''}
 function vDay(){
   const es=live(day),s=sumOf(es),G=S.goal.v,g=goalOf(day),left=g-s[0];
   const dl=day===today()?'Dnes':day===shift(today(),-1)?'Včera':fmtD(day);
   const pc=(a,b)=>b?Math.min(100,a/b*100):0;
   const C=2*Math.PI*102,fr=g?Math.min(1,s[0]/g):0;
-  let h=`<section class="hero"><div><div class="dn"><button class="x" data-a="day" data-n="-1" aria-label="Predchádzajúci deň">‹</button><h1>${dl}</h1><button class="x" data-a="day" data-n="1" aria-label="Nasledujúci deň">›</button></div>
+  let h=`<section class="hero"><div><div class="dn"><button class="x" data-a="day" data-n="-1" aria-label="Predchádzajúci deň">‹</button><h1>${dl}</h1><button class="x" data-a="day" data-n="1" aria-label="Nasledujúci deň">›</button></div>${GEAR}
 <div class="plate"><svg viewBox="0 0 330 240" aria-hidden="true"><ellipse cx="170" cy="130" rx="106" ry="104" fill="#0b2a1c"/><circle cx="165" cy="120" r="102" fill="#fdfdfb"/><circle cx="165" cy="120" r="102" fill="none" stroke="#dfe6e1" stroke-width="13"/><circle class="ring" cx="165" cy="120" r="102" fill="none" stroke="${left<0?'#ff9166':'#ffc93c'}" stroke-width="13" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-fr)}" opacity="${fr?1:0}" transform="rotate(-90 165 120)"/><circle cx="165" cy="120" r="76" fill="#eef2ef"/><circle cx="165" cy="121.5" r="75" fill="#fff"/><g fill="#dfe8e2"><path d="M15 52h5v34h4V52h5v34h4V52h5v42q0 13-8 16v76q0 6-3.5 6t-3.5-6v-76q-8-3-8-16z"/><path d="M297 52q15 14 15 52v22h-7v60q0 6-4 6t-4-6z"/></g></svg><div><b>${i0(Math.abs(left))}</b><span>${left>=0?'kcal zostáva':'kcal nad cieľ'}</span></div></div>
 <p class="eat">Zjedené <b>${i0(s[0])}</b> z ${i0(g)} kcal</p><div class="mac">`;
   for(let i=1;i<5;i++)h+=`<div><span>${NUT[i]}</span><b>${i0(s[i])} g</b><span>z ${i0(G[i])} g</span><div class="bar"><i style="width:${pc(s[i],G[i])}%;background:var(--${'-pcfb'[i]})"></i></div></div>`;
   h+='</div></div></section>';
-  const tr=trOf(day);
-  if(tr.length){h+='<div class="card tr">';
+  const tr=trOf(day),di=dia(day);
+  if(tr.length||di.length){h+='<div class="card tr">';
     for(const t of tr)h+=`<div class="li"><span>Posilňovanie<small>${esc(t.h)} · ${Math.round(t.s/60)} min</small></span><b>${i0(t.k||0)} kcal</b></div>`;
+    for(const w of di)h+=`<button class="li" data-a="tab" data-t="tre"><span>${esc(w.name||'Tréning')}<small>${cvik(w.entries.length)} v denníku</small></span><b aria-hidden="true">›</b></button>`;
     h+='</div>'}
   const w=watS(day),wg=watG();
   h+=`<div class="wat"><i style="width:${pc(w,wg)}%"></i><button class="t" data-a="wlist"><span>Pitný režim<br><b style="color:var(--ink)">${sk(w/1000)} l</b></span><span>${w>=wg?'cieľ splnený ✓':'z '+sk(wg/1000)+' l'}</span></button><div class="acts"><button class="btn sm" data-a="wadd" data-w="250">+ 250 ml</button><button class="btn sm" data-a="wadd" data-w="500">+ 500 ml</button><button class="btn sm" data-a="wlist">Iné</button></div></div>`;
@@ -255,7 +269,7 @@ function vStat(){
   const ds=[];for(let i=range-1;i>=0;i--)ds.push(shift(today(),-i));
   const E=ds.map(d=>live(d).length?sumOf(live(d)):null),WA=ds.map(watS),B=ds.map(d=>trOf(d).reduce((a,t)=>a+(t.k||0),0)),G=S.goal.v[0];
   const done=ds.map((d,i)=>({d,e:E[i],b:B[i]})).filter(x=>x.e),n=done.length;
-  let h=`<section class="hero"><div><h1>Prehľad</h1><div class="chips">${[7,30].map(r=>`<button class="chip ${r===range?'on':''}" data-a="range" data-r="${r}">${r} dní</button>`).join('')}</div></div></section>`;
+  let h=`<section class="hero"><div><h1>Prehľad</h1>${GEAR}<div class="chips">${[7,30].map(r=>`<button class="chip ${r===range?'on':''}" data-a="range" data-r="${r}">${r} dní</button>`).join('')}</div></div></section>`;
   if(!n&&!B.some(Boolean)&&!WA.some(Boolean))return h+'<div class="hint">Za toto obdobie tu ešte nič nie je. Zapíš prvé jedlo a graf sa objaví.</div>';
   const W=340,H=190,l=34,b=20,t=8,top=Math.ceil(Math.max(G,...E.map(e=>e?e[0]:0))*1.05/500)*500,y=v=>t+(H-t-b)*(1-v/top),st=(W-l)/ds.length,bw=Math.min(24,st*.62);
   let g='';const step=top>3000?1000:500;for(let v=0;v<=top;v+=step)g+=`<line class="gl" x1="${l}" x2="${W}" y1="${y(v)}" y2="${y(v)}"/><text x="${l-5}" y="${y(v)+3}" text-anchor="end">${i0(v)}</text>`;
@@ -275,7 +289,7 @@ function vStat(){
   return h}
 let met='kg',selB=null;
 function vBody(){const L=body(),K=L.filter(e=>e.v.kg),k=K[K.length-1],M=MET.find(m=>m[0]===met),sg=n=>(n>0?'+':n<0?'−':'')+sk(Math.abs(n));
-  let h='<section class="hero"><div><h1>Telo</h1>';
+  let h='<section class="hero"><div><h1>Telo</h1>'+GEAR;
   if(k){const f=K[0],bmi=S.body.h?k.v.kg/(S.body.h/100)**2:0;h+=`<div class="bw"><div><b>${sk(k.v.kg)}</b> <small>kg</small></div><div class="r">${K.length>1?`<strong>${sg(r1(k.v.kg-f.v.kg))} kg</strong>od ${fmtD(f.d)}`:'merané '+fmtD(k.d)}</div></div>`;
     const x=[];if(bmi)x.push('BMI '+sk(bmi));if(S.body.kg)x.push(Math.abs(k.v.kg-S.body.kg)<.05?'cieľ dosiahnutý':'do cieľa '+sk(S.body.kg)+' kg zostáva '+sk(Math.abs(k.v.kg-S.body.kg))+' kg');if(x.length)h+=`<p class="eat" style="text-align:left">${x.join(' · ')}</p>`}
   else h+='<p class="eat" style="text-align:left">Zapíš si prvé meranie. Stačí aj samotná hmotnosť.</p>';
@@ -301,8 +315,8 @@ function vSet(){
 <label class="ck2"><input type="checkbox" id="gadd" ${S.goal.add?'checked':''}>Pripočítať kalórie z tréningu k dennému cieľu</label>
 <div class="acts" style="margin-top:14px"><button class="btn sm pri" data-a="goal">Uložiť ciele</button><button class="btn sm" data-a="calc">Vypočítať podľa postavy</button></div></div>`;
   h+=`<div class="card"><b>Synchronizácia a hodinky</b>`;
-  if(C)h+=`<div style="font-size:14px;margin-top:8px">Repozitár: <b>${esc(C.repo)}</b>${C.sh?' (kľúč z appky Tréning)':''}<br>Posledná synchronizácia: <b>${when(SY.last)}</b><br>Posledný tréning z hodiniek: <b>${when(SY.gar)}</b></div>${SY.err?`<div class="err">${esc(SY.err)}</div>`:''}<div class="acts" style="margin-top:12px"><button class="btn sm" data-a="sync">Synchronizovať teraz</button><button class="btn sm" data-a="key">Skopírovať kľúč do hodiniek</button><button class="btn sm dng" data-a="off">${confirmK==='off'?'Naozaj odpojiť?':'Odpojiť'}</button></div>`;
-  else h+=`<div class="mut" style="margin-top:4px">Zápisy sa ukladajú v telefóne. Na zálohu a prepojenie s hodinkami zadaj rovnaký kľúč ako v appke Tréning.</div><label for="syr">Repozitár</label><input class="tx" id="syr" value="${esc(SY.repo)}" autocomplete="off" autocapitalize="off" spellcheck="false"><label for="syt">Prístupový kľúč (token)</label><input class="tx" id="syt" type="password" placeholder="github_pat_…" autocomplete="off"><div class="acts" style="margin-top:12px"><button class="btn sm pri" data-a="conn">Pripojiť</button></div>`;
+  if(C)h+=`<div style="font-size:14px;margin-top:8px">Repozitár: <b>${esc(C.repo)}</b>${C.sh?'':''}<br>Posledná synchronizácia: <b>${when(SY.last)}</b><br>Posledný tréning z hodiniek: <b>${when(SY.gar)}</b></div>${SY.err?`<div class="err">${esc(SY.err)}</div>`:''}<div class="acts" style="margin-top:12px"><button class="btn sm" data-a="sync">Synchronizovať teraz</button><button class="btn sm" data-a="key">Skopírovať kľúč do hodiniek</button><button class="btn sm dng" data-a="off">${confirmK==='off'?'Naozaj odpojiť?':'Odpojiť'}</button></div>`;
+  else h+=`<div class="mut" style="margin-top:4px">Zápisy sa ukladajú v telefóne. Na zálohu a prepojenie s hodinkami zadaj svoj prístupový kľúč. Platí pre jedlo aj tréningy.</div><label for="syr">Repozitár</label><input class="tx" id="syr" value="${esc(SY.repo)}" autocomplete="off" autocapitalize="off" spellcheck="false"><label for="syt">Prístupový kľúč (token)</label><input class="tx" id="syt" type="password" placeholder="github_pat_…" autocomplete="off"><div class="acts" style="margin-top:12px"><button class="btn sm pri" data-a="conn">Pripojiť</button></div>`;
   h+='</div>';
   const F=S.foods.filter(f=>!f.x&&!f.r);
   h+=`<div class="card"><div class="mh"><b>Vlastné potraviny</b><button class="pls" data-a="newfood" aria-label="Nová potravina">+</button></div>${F.length?F.map(f=>`<button class="li" data-a="editfood" data-id="${esc(f.id)}"><span>${esc(f.n)}<small>na 100 g</small></span><b>${i0(f.u[0])} kcal</b></button>`).join(''):'<div class="mut">Potraviny, ktoré v databáze nenájdeš, si pridaj tu.</div>'}</div>`;
@@ -425,7 +439,7 @@ const A={
   async key(){try{await navigator.clipboard.writeText(cred().token);toast('Kľúč skopírovaný')}catch(e){toast('Kopírovanie sa nepodarilo')}},
   conn(){const r=$('#syr').value.trim().replace(/^https?:\/\/github\.com\//,'').replace(/\/+$/,''),t=$('#syt').value.trim();if(!/^[^\/\s]+\/[^\/\s]+$/.test(r)||!t)return toast('Vyplň repozitár aj kľúč');
     SY.repo=r;SY.token=t;SY.off=false;SY.sha={};SY.dirty.meta=1;for(const e of S.log)SY.dirty[e.d.slice(0,7)]=1;sySave();render();syncNow(true)},
-  off(){if(confirmK!=='off'){confirmK='off';return render()}confirmK=null;SY.token='';SY.off=true;sySave();render();toast('Synchronizácia vypnutá')}
+  off(){if(confirmK!=='off'){confirmK='off';return render()}confirmK=null;SY.token='';SY.off=true;sySave();try{const t=JSON.parse(localStorage.getItem('trening-sync-v1'));if(t){t.token='';localStorage.setItem('trening-sync-v1',JSON.stringify(t))}}catch(e){}render();toast('Synchronizácia vypnutá')}
 };
 function setGoal(v,add){if(!v[0])return toast('Zadaj denné kalórie');const gw=$('#gw');S.goal={v,add:add??$('#gadd').checked,w:add===undefined&&gw&&num(gw.value)?Math.round(num(gw.value)*(num(gw.value)<20?1000:1)):watG(),ts:Date.now()};touch('meta');render();toast('Ciele uložené')}
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(b&&A[b.dataset.a])A[b.dataset.a](b,ev)});

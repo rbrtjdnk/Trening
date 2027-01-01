@@ -122,7 +122,33 @@ nav svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stro
 .toast{position:fixed;left:50%;bottom:140px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:14px;z-index:40;opacity:0;pointer-events:none;transition:opacity .2s}
 .toast.on{opacity:1}
 select.tx{appearance:auto}
+
+/* ---- vzhlad vo vnutri appky Fitness (jedlo/index.html ju vklada s ?fit) ---- */
+@font-face{font-family:Figtree;src:url(jedlo/figtree-ext.woff2) format("woff2");font-weight:300 900;font-display:swap;unicode-range:U+0100-02AF,U+1E00-1EFF,U+20A0-20AB}
+@font-face{font-family:Figtree;src:url(jedlo/figtree.woff2) format("woff2");font-weight:300 900;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122,U+2190-2193,U+2212}
+.fit{color-scheme:light dark;--bg:#fff;--card:#f1f5f2;--ink:#14211b;--mut:#57665e;--line:#dde5e0;--acc:#1f6b45;--soft:#dcebe2;--ok:#1f6b45;--bad:#b3261e;--grn:#17452f;--yolk:#ffc93c}
+@media (prefers-color-scheme:dark){.fit{--bg:#101915;--card:#1a2620;--ink:#eef4f0;--mut:#9db0a6;--line:#2a3830;--acc:#6cc495;--soft:#21382c;--ok:#6cc495;--bad:#ff8d80;--grn:#143827}}
+.fit,.fit body{font-family:Figtree,system-ui,sans-serif}
+.fit body{display:flex;flex-direction:column}.fit #app{width:100%;padding:16px 16px 110px}
+.fit nav{position:static;order:-1;background:var(--grn);border:0;padding:12px 16px 16px;color:#fff}
+.fh{max-width:520px;margin:0 auto 10px;display:flex;justify-content:space-between;align-items:center;min-height:48px}.fh h1{font-size:34px;font-weight:800;line-height:1.05;margin:0}
+.fh button{border:0;background:none;width:48px;height:48px;margin-right:-10px;padding:11px;color:#fff}.fh svg{width:26px;height:26px;display:block;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
+.fit #nav{display:flex;gap:8px}
+.fit #nav button{background:#ffffff1f;color:#fff;border-radius:22px;padding:0 16px;min-height:44px;font-size:15px;font-weight:600;justify-content:center}.fit #nav button.on{background:var(--yolk);color:#221a00}.fit #nav svg{display:none}
+.fit .card,.fit .stat,.fit .xc,.fit .big,.fit .kv div,.fit .chart{border:0;border-radius:20px}.fit .card{padding:16px}.fit .kv div{border-radius:14px}
+.fit h2{font-size:19px}.fit .stat b{font-size:34px;font-weight:800;line-height:1.1}.fit .stat span,.fit label{font-size:14px}
+.fit .tx,.fit .st{border-radius:14px;min-height:48px}.fit #sheet .tx{background:var(--card)}.fit .st button{width:46px;height:48px}
+.fit .btn{border:0;background:var(--soft);border-radius:25px;font-weight:700;min-height:50px}.fit .btn.pri{background:var(--yolk);color:#221a00}.fit .btn.sm{border-radius:25px;min-height:44px;font-size:15px;padding:9px 16px}
+.fit .acts{flex-wrap:wrap}.fit .chip{border:0;background:var(--card);min-height:44px;padding:0 16px;font-size:15px;font-weight:600}.fit .chip.on{background:var(--acc);color:var(--bg)}
+.fit .add{border-radius:20px}.fit .x{width:44px;height:44px;flex:none}.fit .xn{font-size:15px}.fit .xg,.fit .sl,.fit .kv span,.fit .cg i,.fit .eh .t small,.fit .hl li small,.fit .hh span,.fit .note{font-size:13px}
+.fit .cd.on{color:var(--bg)}.fit .savebar{bottom:0;padding:18px 16px 12px}.fit .toast{bottom:90px;font-size:15px;max-width:90vw;text-align:center}
+.fit .pn{border-radius:26px 26px 0 0;padding:14px 16px 22px}.fit .ov.top .pn{border-radius:0 0 26px 26px}.fit .ph h3{font-size:24px;font-weight:800;letter-spacing:-.02em}
+.fit button:focus-visible{outline:3px solid #7cc4ff;outline-offset:2px}
 </style>
+<script>
+const FIT=new URLSearchParams(location.search).has('fit')&&window.parent!==window;
+if(FIT)document.documentElement.classList.add('fit');
+</script>
 </head>
 <body>
 <div id="app"></div>
@@ -403,6 +429,7 @@ let tab='train',SH=null,confirmK=null,EXF={q:'',g:'Všetko'};
 function render(){
   $('#app').innerHTML=tab==='train'?vTrain():tab==='ex'?vEx():vHist();
   document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
+  if(FIT){const h=$('#app h1');$('#fh').textContent=h.textContent==='Tréningový denník'?'Tréning':h.textContent;h.remove()}
   renderBar();renderSheet();
 }
 function renderBar(){
@@ -490,7 +517,8 @@ function vHist(){
     h+=`</ul><div class="acts"><button class="btn sm" data-a="hedit" data-id="${w.id}">Upraviť</button><button class="btn sm dng" data-a="hdel" data-id="${w.id}">${confirmK==='del:'+w.id?'Naozaj zmazať?':'Zmazať'}</button></div></div>`;
   });
   if(window.STANDALONE)h+=`<div class="card" style="margin-top:14px"><b>Záloha dát</b><div style="color:var(--mut);font-size:13px;margin:4px 0 10px">Dáta sú uložené len v tomto telefóne. Raz za čas si ich ulož do súboru.</div><div class="acts"><button class="btn sm" data-a="export">Stiahnuť zálohu</button><button class="btn sm" data-a="import">Obnoviť zo zálohy</button></div><input type="file" id="imp" accept=".json,application/json" style="display:none"></div>`;
-  if(window.STANDALONE)h+=vSync();
+  if(window.STANDALONE&&!FIT)h+=vSync();
+  if(FIT&&SY.err)h+=`<div class="note" style="color:var(--bad)">Synchronizácia tréningov: ${esc(SY.err)}</div>`;
   h+=`<div class="note">${backend==='db'?'Dáta sa ukladajú do tvojho účtu a sú dostupné aj na iných zariadeniach.':'Dáta sa ukladajú len v tomto prehliadači.'}</div>`;
   return h;
 }
@@ -674,8 +702,37 @@ document.addEventListener('input',ev=>{
   }catch(e){console.warn(e)}
 })();
 
+/* Fitness a samostatna appka Trening citaju ten isty zaznam v telefone. Ked ho zmeni jedna, druha si ho nacita. */
+function lsReload(key,obj){try{return Object.assign(obj,JSON.parse(localStorage.getItem(key)||'{}'))}catch(e){return obj}}
+addEventListener('storage',e=>{
+  if(e.key===LS&&e.newValue){S=lsReload(LS,{workouts:[],custom:[],over:{},draft:null});const a=document.activeElement;if(!(a&&/^(INPUT|SELECT)$/.test(a.tagName)))render()}
+  if(e.key===SYNC_LS)SY=lsReload(SYNC_LS,{repo:SY.repo,token:'',last:0,err:''});
+  if(e.key==='jedlo-sync-v1')fitKey();
+});
+/* Vo Fitness staci zadat kluc raz. Najprv stiahni zalohu a dopln chybajuce treningy, az potom zacni zalohovat,
+   inak by novy telefon prepisal zalohu prazdnym dennikom. */
+let fkBusy=false;
+async function fitKey(){
+  if(!FIT||SY.token||fkBusy)return;
+  const J=lsReload('jedlo-sync-v1',{});if(!J.token||!J.repo||J.off)return;
+  fkBusy=true;
+  try{
+    const g=await fetch('https://api.github.com/repos/'+J.repo.split('/').map(encodeURIComponent).join('/')+'/contents/'+SYNC_PATH,{headers:{'Authorization':'Bearer '+J.token,'Accept':'application/vnd.github.raw+json','X-GitHub-Api-Version':'2022-11-28'},cache:'no-store'});
+    if(!g.ok&&g.status!==404)return;
+    if(g.ok){const j=await g.json();
+      (j.workouts||[]).forEach(w=>{if(!w||!w.id||!Array.isArray(w.entries))return;const i=S.workouts.findIndex(x=>x.id===w.id);if(i<0)S.workouts.push(w);else if((w.ts||0)>(S.workouts[i].ts||0))S.workouts[i]=w});
+      (j.custom||[]).forEach(c=>{if(c&&c.id&&!S.custom.some(x=>x.id===c.id))S.custom.push(c)});
+      S.over=Object.assign({},j.over||{},S.over);lsSave()}
+    SY.repo=J.repo;SY.token=J.token;SY.err='';sySave();render();syncSoon();
+  }catch(e){console.warn(e)}finally{fkBusy=false}
+}
+if(FIT){
+  const d=document.createElement('div');d.className='fh';d.innerHTML='<h1 id="fh"></h1><button data-a="gear" aria-label="Nastavenia"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button>';
+  $('#nav').before(d);act.gear=()=>parent.postMessage({fit:'nas'},location.origin);
+}
 if(window.STANDALONE&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 render();
+fitKey();
 syncSoon(); // po otvoreni posli aktualny stav (aj novo pridane plany)
 </script>
 </body>
